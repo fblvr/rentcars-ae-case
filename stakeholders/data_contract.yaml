@@ -1,0 +1,326 @@
+data_contract:
+  version: "1.0.0"
+  status: "active"
+  created_at: "2025-03-31"
+  updated_at: "2025-03-31"
+  domain: "marketplace_monetization"
+  owner: "@analytics-engineering"
+  lead_stakeholder: "Lorena Mendes (Head of Revenue & Pricing)"
+  approved_by:
+    - "Lorena Mendes (Revenue & Pricing)"
+    - "Carlos Albuquerque (Financial Controller)"
+    - "Mariana Prado (Product & Growth Lead)"
+
+  service_level_agreement:
+    freshness: "D-1 (atualização diária concluída até as 08:00 BRT)"
+    pipeline_max_latency: "30 minutos"
+    availability: "99.8%"
+    incident_notification_channel: "#alerts-data-governance"
+
+  models:
+    - name: "fct_bookings"
+      description: "Tabela fato central de reservas consolidadas com atributos operacionais de cancelamento e receita."
+      schema: "marts_core"
+      materialization: "incremental"
+      grain: "1 linha por reserva única (booking_id)"
+      primary_key:
+        - "booking_id"
+      foreign_keys:
+        - column: "partner_id"
+          references: "dim_partners.partner_id"
+          cardinality: "N:1"
+        - column: "user_id"
+          references: "dim_users.user_id"
+          cardinality: "N:1"
+          nullable: true
+        - column: "session_id"
+          references: "fct_sessions.session_id"
+          cardinality: "N:1"
+      columns:
+        - name: "booking_id"
+          type: "VARCHAR"
+          nullable: false
+          description: "Chave primária única da reserva transacionada."
+          pii: false
+          tests: ["unique", "not_null"]
+
+        - name: "session_id"
+          type: "VARCHAR"
+          nullable: false
+          description: "Chave estrangeira de referência à sessão web em fct_sessions."
+          pii: false
+          tests: ["not_null"]
+
+        - name: "user_id"
+          type: "VARCHAR"
+          nullable: true
+          description: "Identificador único do locatário (UUID). Nulo para acessos não logados."
+          pii: false
+          classification: "Internal / Pseudonymized"
+
+        - name: "partner_id"
+          type: "VARCHAR"
+          nullable: false
+          description: "Chave estrangeira da locadora parceira contratada."
+          pii: false
+          tests: ["not_null"]
+
+        - name: "booked_at"
+          type: "TIMESTAMP"
+          nullable: false
+          description: "Timestamp em que a reserva foi formalizada no sistema."
+          pii: false
+          tests: ["not_null"]
+
+        - name: "pickup_date"
+          type: "DATE"
+          nullable: false
+          description: "Data agendada para retirada do veículo."
+          pii: false
+          tests: ["not_null"]
+
+        - name: "dropoff_date"
+          type: "DATE"
+          nullable: false
+          description: "Data agendada para devolução do veículo."
+          pii: false
+          business_rule: "Deve ser igual ou superior à data de retirada (pickup_date)."
+          tests: ["not_null", "test_date_order"]
+
+        - name: "pickup_location"
+          type: "VARCHAR"
+          nullable: false
+          description: "Município de retirada normalizado em Proper Case."
+          pii: false
+          tests: ["not_null"]
+
+        - name: "car_category"
+          type: "VARCHAR"
+          nullable: true
+          description: "Categoria da frota alocada (economy, compact, suv, minivan, luxury, pickup)."
+          pii: false
+
+        - name: "daily_rate"
+          type: "DOUBLE"
+          nullable: true
+          description: "Valor unitário da diária na moeda contratada."
+          pii: false
+
+        - name: "total_amount"
+          type: "DOUBLE"
+          nullable: true
+          description: "Montante bruto acordado da locação (GMV nominal)."
+          pii: false
+          business_rule: "Estritamente positivo para status confirmed e completed."
+
+        - name: "currency"
+          type: "VARCHAR"
+          nullable: false
+          description: "Código ISO 4217 da moeda da transação."
+          pii: false
+          accepted_values: ["BRL", "USD", "ARS", "CLP", "COP"]
+          tests: ["not_null", "accepted_values"]
+
+        - name: "booking_status"
+          type: "VARCHAR"
+          nullable: false
+          description: "Status do ciclo de vida da locação."
+          pii: false
+          accepted_values: ["confirmed", "pending", "cancelled", "no_show", "completed"]
+          tests: ["not_null", "accepted_values"]
+
+        - name: "rental_days"
+          type: "BIGINT"
+          nullable: true
+          description: "Duração contratada da locação em dias."
+          pii: false
+
+        - name: "is_cancelled"
+          type: "BOOLEAN"
+          nullable: false
+          description: "Flag unificada indicando se a reserva foi cancelada."
+          pii: false
+          tests: ["not_null"]
+
+        - name: "cancellation_id"
+          type: "VARCHAR"
+          nullable: true
+          description: "Identificador único do evento de cancelamento (se houver)."
+          pii: false
+
+        - name: "cancelled_at"
+          type: "TIMESTAMP"
+          nullable: true
+          description: "Timestamp da efetivação do cancelamento."
+          pii: false
+
+        - name: "cancellation_reason"
+          type: "VARCHAR"
+          nullable: true
+          description: "Motivo alegado para o cancelamento."
+          pii: false
+
+        - name: "cancelled_by"
+          type: "VARCHAR"
+          nullable: true
+          description: "Agente iniciador do cancelamento (client, partner, platform)."
+          pii: false
+
+        - name: "refund_amount"
+          type: "DOUBLE"
+          nullable: true
+          description: "Valor do estorno monetário concedido ao cliente."
+          pii: false
+          business_rule: "Deve ser menor ou igual ao valor total da reserva (total_amount)."
+
+        - name: "days_before_pickup"
+          type: "INTEGER"
+          nullable: true
+          description: "Antecedência em dias entre o cancelamento e a data agendada de pickup."
+          pii: false
+
+        - name: "is_late_cancellation"
+          type: "BOOLEAN"
+          nullable: false
+          description: "Flag indicando cancelamento tardio realizado após a data de retirada (< 0)."
+          pii: false
+          tests: ["not_null"]
+
+    - name: "dim_partners"
+      description: "Dimensão de locadoras parceiras do marketplace Rentcars."
+      schema: "marts_core"
+      materialization: "table"
+      grain: "1 linha por locadora parceira cadastrada (partner_id)"
+      primary_key:
+        - "partner_id"
+      columns:
+        - name: "partner_id"
+          type: "VARCHAR"
+          nullable: false
+          description: "Identificador natural único da locadora."
+          pii: false
+          tests: ["unique", "not_null"]
+
+        - name: "partner_name"
+          type: "VARCHAR"
+          nullable: false
+          description: "Nome fantasia oficial da locadora."
+          pii: false
+          tests: ["not_null"]
+
+        - name: "country"
+          type: "VARCHAR"
+          nullable: false
+          description: "País de atuação principal da locadora (ISO 3166-1 alpha-2)."
+          pii: false
+          tests: ["not_null"]
+
+        - name: "tier"
+          type: "VARCHAR"
+          nullable: false
+          description: "Classificação comercial de relacionamento (gold, silver, bronze)."
+          pii: false
+          accepted_values: ["gold", "silver", "bronze"]
+          tests: ["accepted_values"]
+
+        - name: "status"
+          type: "VARCHAR"
+          nullable: false
+          description: "Status cadastral da locadora (active, inactive, suspended)."
+          pii: false
+          accepted_values: ["active", "inactive", "suspended"]
+          tests: ["accepted_values"]
+
+        - name: "commission_rate"
+          type: "DOUBLE"
+          nullable: false
+          description: "Taxa percentual de comissão negociada em contrato."
+          pii: false
+          business_rule: "Intervalo comercial válido entre 0.05 e 0.30."
+          tests: ["not_null", "test_commission_range"]
+
+        - name: "is_active"
+          type: "BOOLEAN"
+          nullable: false
+          description: "Flag indicando se a locadora está apta a receber reservas no marketplace."
+          pii: false
+          tests: ["not_null"]
+
+  metrics:
+    - name: "gross_revenue"
+      display_name: "Receita Bruta Confirmada"
+      description: "Montante monetário de reservas efetivamente confirmadas ou completadas."
+      formula: "SUM(total_amount) WHERE booking_status IN ('confirmed', 'completed')"
+      model: "fct_bookings"
+      owner: "Revenue & Pricing"
+      criticality: "P0 (Missão Crítica)"
+      sla: "D-1 às 08:00 BRT"
+      conflict_resolution: >
+        Divergência histórica com Finanças (que deduz reembolsos) e Produto (que inclui pendentes).
+        Resolução: Este contrato formaliza gross_revenue como a métrica primária de Revenue/Pricing.
+        Finanças consome net_revenue e Produto consome gmv. Todas as variantes convivem no mesmo mart.
+
+    - name: "net_revenue"
+      display_name: "Receita Líquida Contábil"
+      description: "Receita confirmada deduzida de reembolsos e estornos concedidos aos clientes."
+      formula: "SUM(CASE WHEN booking_status IN ('confirmed', 'completed') THEN total_amount ELSE 0 END) - SUM(COALESCE(refund_amount, 0))"
+      model: "fct_bookings"
+      owner: "Finanças & Controladoria"
+      criticality: "P0 (Missão Crítica)"
+      sla: "D-1 às 08:00 BRT"
+      conflict_resolution: >
+        Calculada a partir dos dados limpos da fct_bookings, garantindo fechamento financeiro
+        auditável sem duplicações por estornos múltiplos.
+
+    - name: "gmv"
+      display_name: "Volume Bruto de Mercadorias (GMV Total)"
+      description: "Valor financeiro total transacionado em todas as reservas geradas pela plataforma."
+      formula: "SUM(total_amount)"
+      model: "fct_bookings"
+      owner: "Produto & Growth"
+      criticality: "P1"
+      sla: "D-1 às 08:00 BRT"
+      conflict_resolution: >
+        Representa a demanda comercial total. Deve ser utilizado exclusivamente em relatórios
+        de tração e penetração de mercado, e nunca em análises de rentabilidade ou DRE.
+
+    - name: "cancellation_rate"
+      display_name: "Taxa Transacional de Cancelamento"
+      description: "Percentual de reservas geradas que foram canceladas antes ou durante a locação."
+      formula: "COUNT(CASE WHEN is_cancelled THEN 1 END) * 100.0 / NULLIF(COUNT(booking_id), 0)"
+      model: "fct_bookings"
+      owner: "Revenue & Supply"
+      criticality: "P0 (Missão Crítica)"
+      sla: "D-1 às 08:00 BRT"
+      conflict_resolution: >
+        Operações calculava a taxa sobre todas as linhas da tabela crua (diluindo a taxa).
+        Resolução: A taxa corporativa oficial é calculada sobre reservas deduplicadas e válidas da fct_bookings.
+
+    - name: "conversion_rate"
+      display_name: "Taxa Global de Conversão de Tráfego (CvR)"
+      description: "Proporção de sessões de usuários reais que culminam em ao menos uma reserva confirmada."
+      formula: "COUNT(DISTINCT CASE WHEN has_booking THEN session_id END) * 100.0 / NULLIF(COUNT(DISTINCT session_id), 0)"
+      model: "fct_sessions"
+      owner: "Produto & Growth"
+      criticality: "P1"
+      sla: "D-1 às 08:00 BRT"
+      filter: "is_bot = FALSE (expurgo estrito de crawlers e scrapers automatizados)"
+
+    - name: "avg_ticket"
+      display_name: "Ticket Médio por Locação"
+      description: "Valor financeiro médio por reserva confirmada ou completada."
+      formula: "AVG(total_amount) WHERE booking_status IN ('confirmed', 'completed') AND total_amount > 0"
+      model: "fct_bookings"
+      owner: "Revenue & Pricing"
+      criticality: "P1"
+      sla: "D-1 às 08:00 BRT"
+      filter: "total_amount > 0 (expurgo de valores negativos ou nulos)"
+
+    - name: "ltv_per_user"
+      display_name: "LTV Médio Acumulado por Coorte"
+      description: "Faturamento médio histórico gerado por usuário adquirido em uma determinada coorte mensal."
+      formula: "SUM(user_revenue) / NULLIF(COUNT(DISTINCT user_id), 0)"
+      model: "fct_sessions + fct_bookings"
+      owner: "Growth & Analytics"
+      criticality: "P2"
+      sla: "Semanal"
