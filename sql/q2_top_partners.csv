@@ -1,0 +1,11 @@
+partner_id,partner_name,tier,partner_country,total_revenue,total_bookings,avg_ticket,currencies_included
+PRT0007,Enterprise,bronze,CL,827467.44,255,3244.97,"ARS, BRL, CLP, COP, USD"
+PRT0016,Foco Rent a Car,gold,AR,733729.01,250,2934.92,"ARS, BRL, CLP, COP, USD"
+PRT0019,EconoCar,bronze,CO,720184.07,277,2599.94,"ARS, BRL, CLP, COP, USD"
+PRT0014,Sixt,bronze,US,714882.14,239,2991.14,"ARS, BRL, CLP, COP, USD"
+PRT0017,Flexways,gold,AR,680440.88,273,2492.46,"ARS, BRL, CLP, COP, USD"
+PRT0011,Fox Rent A Car,bronze,AR,679926.91,261,2605.08,"ARS, BRL, CLP, COP, USD"
+PRT0013,National,,MX,663366.16,248,2674.86,"ARS, BRL, CLP, COP, USD"
+PRT0015,OK Rent a Car,gold,AR,660435.03,252,2620.77,"ARS, BRL, CLP, COP, USD"
+PRT0002,Movida,gold,BR,649018.32,264,2458.4,"ARS, BRL, CLP, COP, USD"
+PRT0005,Avis,bronze,MX,643822.72,239,2693.82,"ARS, BRL, CLP, COP, USD"
