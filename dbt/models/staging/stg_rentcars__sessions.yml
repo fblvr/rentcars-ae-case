@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: stg_rentcars__sessions
+    description: "Espelho limpo e deduplicado da tabela raw_sessions. Tipagens padronizadas, campos categóricos em caixa canônica e sinalização de bots."
+    meta:
+      owner: "@analytics_engineering"
+      source_system: "Rentcars Web Platform"
+      domain: "Aquisição"
+      grain: "1 linha = 1 sessão de navegação única"
+      changelog:
+        - date: "2026-09-08"
+          author: "Analytics Engineer"
+          changes: "Modelo inicial de staging com normalização de dispositivo, país e duração"
+    columns:
+      - name: session_id
+        description: "Identificador único da sessão de navegação (UUID)."
+        tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: "Identificador único do usuário logado (UUID). Nulo indica visitante anônimo."
+        meta:
+          contains_pii: true
+          classification: Restricted
+      - name: started_at
+        description: "Timestamp de início da navegação."
+        tests:
+          - not_null
+      - name: ended_at
+        description: "Timestamp de encerramento da sessão."
+      - name: channel
+        description: "Canal de aquisição de tráfego normalizado em minúsculas."
+      - name: device
+        description: "Tipo de dispositivo utilizado (desktop, mobile, tablet)."
+        tests:
+          - not_null
+      - name: country
+        description: "País de origem do acesso (ISO 3166-1 alpha-2 em maiúsculas)."
+        tests:
+          - not_null
+      - name: page_views
+        description: "Contagem de páginas navegadas durante a sessão."
+      - name: utm_source
+        description: "Parâmetro UTM source da campanha de marketing."
+      - name: utm_campaign
+        description: "Parâmetro UTM campaign da campanha de marketing."
+      - name: is_bot
+        description: "Indicador booleano de detecção prévia de crawler/bot."
+        tests:
+          - not_null
+      - name: session_duration_minutes
+        description: "Duração calculada da visita em minutos."
+      - name: is_invalid_time_range
+        description: "Flag defensiva identificando sessões com timestamp final anterior ao inicial."
