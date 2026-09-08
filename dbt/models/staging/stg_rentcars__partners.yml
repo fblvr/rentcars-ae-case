@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: stg_rentcars__partners
+    description: "Espelho limpo e deduplicado da tabela raw_partners. Status normalizado e e-mails de contato anonimizados via SHA-256."
+    meta:
+      owner: "@analytics_engineering"
+      source_system: "Rentcars Supply / Partner Management"
+      domain: "Parcerias"
+      grain: "1 linha = 1 locadora parceira única"
+      changelog:
+        - date: "2026-09-08"
+          author: "Analytics Engineer"
+          changes: "Modelo inicial de staging com normalização de status e hash SHA-256 de PII"
+    columns:
+      - name: partner_id
+        description: "Identificador único da locadora parceira (Natural Key)."
+        tests:
+          - unique
+          - not_null
+      - name: partner_name
+        description: "Nome comercial da locadora de veículos."
+        tests:
+          - not_null
+      - name: country
+        description: "Código do país de operação principal (ISO 3166-1 alpha-2 em maiúsculas)."
+      - name: tier
+        description: "Categoria comercial do parceiro (gold, silver, bronze). Nulos representam parceiros não classificados."
+      - name: status
+        description: "Status de ativação operacional normalizado (active, inactive, suspended)."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['active', 'inactive', 'suspended']
+      - name: commission_rate
+        description: "Taxa de comissão contratual acordada em valor decimal."
+        tests:
+          - not_null
+      - name: created_at
+        description: "Timestamp de cadastro do parceiro."
+        tests:
+          - not_null
+      - name: updated_at
+        description: "Timestamp da última atualização cadastral."
+      - name: contact_email_hash
+        description: "Hash SHA-256 do e-mail de contato operacional para governança e proteção de dados."
+        meta:
+          contains_pii: true
+          classification: Restricted

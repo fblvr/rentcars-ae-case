@@ -8,11 +8,46 @@ sources:
     tables:
       - name: raw_partners
         description: "Cadastro de locadoras parceiras da plataforma Rentcars."
+        columns:
+          - name: partner_id
+            tests:
+              - not_null
+              - unique:
+                  config:
+                    severity: warn
       - name: raw_sessions
         description: "Registro de todas as sessões de navegação no site da Rentcars."
+        columns:
+          - name: session_id
+            tests:
+              - not_null
+              - unique:
+                  config:
+                    severity: warn
       - name: raw_searches
         description: "Registro de todas as buscas por veículos realizadas na plataforma."
+        columns:
+          - name: search_id
+            tests:
+              - not_null
+              - unique:
+                  config:
+                    severity: warn
       - name: raw_bookings
         description: "Registro de todas as reservas finalizadas na plataforma."
+        columns:
+          - name: booking_id
+            tests:
+              - not_null
+              - unique:
+                  config:
+                    severity: warn
       - name: raw_cancellations
         description: "Registro de cancelamentos de reservas com motivos e reembolsos."
+        columns:
+          - name: cancellation_id
+            tests:
+              - not_null
+              - unique:
+                  config:
+                    severity: warn

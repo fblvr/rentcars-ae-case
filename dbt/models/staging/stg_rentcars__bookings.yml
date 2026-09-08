@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: stg_rentcars__bookings
+    description: "Espelho limpo e deduplicado da tabela raw_bookings. Status unificados em minúsculas e integridade de moedas preservada."
+    meta:
+      owner: "@analytics_engineering"
+      source_system: "Rentcars Core Transactional Engine"
+      domain: "Transacional"
+      grain: "1 linha = 1 reserva única"
+      changelog:
+        - date: "2026-09-08"
+          author: "Analytics Engineer"
+          changes: "Modelo inicial de staging com normalização de status transacional e diárias"
+    columns:
+      - name: booking_id
+        description: "Identificador único da reserva (Natural Key)."
+        tests:
+          - unique
+          - not_null
+      - name: session_id
+        description: "Identificador da sessão onde a reserva foi realizada."
+        tests:
+          - not_null
+      - name: user_id
+        description: "Identificador do usuário que concluiu a reserva."
+        meta:
+          contains_pii: true
+          classification: Restricted
+      - name: partner_id
+        description: "Código da locadora parceira contratada."
+        tests:
+          - not_null
+      - name: booked_at
+        description: "Timestamp em que a reserva foi concretizada no checkout."
+        tests:
+          - not_null
+      - name: pickup_date
+        description: "Data agendada para retirada do veículo."
+        tests:
+          - not_null
+      - name: dropoff_date
+        description: "Data agendada para devolução do veículo."
+      - name: pickup_location
+        description: "Localidade de retirada com normalização INITCAP."
+      - name: car_category
+        description: "Categoria de veículo reservada em minúsculas."
+      - name: daily_rate
+        description: "Tarifa contratada da diária na moeda indicada em currency."
+      - name: total_amount
+        description: "Valor total da reserva na moeda original."
+      - name: currency
+        description: "Código da moeda ISO 4217 da transação."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['BRL', 'USD', 'ARS', 'CLP', 'COP']
+      - name: booking_status
+        description: "Status consolidado da reserva em minúsculas."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['confirmed', 'pending', 'cancelled', 'no_show', 'completed']
+      - name: payment_method
+        description: "Meio de pagamento utilizado na transação."
+      - name: rental_days
+        description: "Número total de diárias contratadas."
+      - name: is_invalid_date_range
+        description: "Flag defensiva identificando reservas com data de devolução anterior à retirada."
