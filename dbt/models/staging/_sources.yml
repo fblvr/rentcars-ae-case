@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: rentcars_raw
+    schema: main
+    meta:
+      external_location: "read_csv_auto('{{ env_var('RAW_DATA_PATH', '../challenges/data') }}/{name}.csv', header=true, all_varchar=false)"
+    tables:
+      - name: raw_partners
+        description: "Cadastro de locadoras parceiras da plataforma Rentcars."
+      - name: raw_sessions
+        description: "Registro de todas as sessões de navegação no site da Rentcars."
+      - name: raw_searches
+        description: "Registro de todas as buscas por veículos realizadas na plataforma."
+      - name: raw_bookings
+        description: "Registro de todas as reservas finalizadas na plataforma."
+      - name: raw_cancellations
+        description: "Registro de cancelamentos de reservas com motivos e reembolsos."

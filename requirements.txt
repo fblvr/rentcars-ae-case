@@ -1,0 +1,8 @@
+dbt-core>=1.7,<1.10
+dbt-duckdb>=1.7,<1.10
+duckdb>=1.0,<2.0
+pandas>=2.0
+plotly>=5.18
+streamlit>=1.30
+kaleido>=0.2.1
+pytest>=7.0
