@@ -1,0 +1,239 @@
+/Users/fblvr/Projects/rentcars-ae-case/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+[0m20:37:26  Running with dbt=1.9.11
+[0m20:37:26  This version of dbt is deprecated and no longer receives regular patches, including for known bugs. We recommend upgrading to a newer supported version of dbt: https://docs.getdbt.com/docs/dbt-versions
+[0m20:37:27  Registered adapter: duckdb=1.9.6
+[0m20:37:27  [[33mWARNING[0m]: Configuration paths exist in your dbt_project.yml file which do not apply to any resources.
+There are 1 unused configuration paths:
+- models.rentcars.marts.analytics
+[0m20:37:27  Found 88 data tests, 10 models, 5 sources, 831 macros
+[0m20:37:27  
+[0m20:37:27  Concurrency: 4 threads (target='dev')
+[0m20:37:27  
+[0m20:37:27  1 of 88 START test accepted_values_dim_partners_status__active__inactive__suspended  [RUN]
+[0m20:37:27  2 of 88 START test accepted_values_dim_partners_tier__gold__silver__bronze ..... [RUN]
+[0m20:37:27  3 of 88 START test accepted_values_fct_bookings_booking_status__confirmed__pending__cancelled__no_show__completed  [RUN]
+[0m20:37:27  4 of 88 START test accepted_values_fct_bookings_currency__BRL__USD__ARS__CLP__COP  [RUN]
+[0m20:37:28  2 of 88 PASS accepted_values_dim_partners_tier__gold__silver__bronze ........... [[32mPASS[0m in 0.11s]
+[0m20:37:28  1 of 88 PASS accepted_values_dim_partners_status__active__inactive__suspended .. [[32mPASS[0m in 0.12s]
+[0m20:37:28  3 of 88 PASS accepted_values_fct_bookings_booking_status__confirmed__pending__cancelled__no_show__completed  [[32mPASS[0m in 0.12s]
+[0m20:37:28  4 of 88 PASS accepted_values_fct_bookings_currency__BRL__USD__ARS__CLP__COP .... [[32mPASS[0m in 0.12s]
+[0m20:37:28  5 of 88 START test accepted_values_stg_rentcars__bookings_booking_status__confirmed__pending__cancelled__no_show__completed  [RUN]
+[0m20:37:28  6 of 88 START test accepted_values_stg_rentcars__bookings_currency__BRL__USD__ARS__CLP__COP  [RUN]
+[0m20:37:28  7 of 88 START test accepted_values_stg_rentcars__partners_status__active__inactive__suspended  [RUN]
+[0m20:37:28  8 of 88 START test assert_cancellation_status_consistency ...................... [RUN]
+[0m20:37:28  7 of 88 PASS accepted_values_stg_rentcars__partners_status__active__inactive__suspended  [[32mPASS[0m in 0.05s]
+[0m20:37:28  9 of 88 START test assert_no_booking_on_inactive_partner ....................... [RUN]
+[0m20:37:28  9 of 88 WARN 1574 assert_no_booking_on_inactive_partner ........................ [[33mWARN 1574[0m in 0.02s]
+[0m20:37:28  10 of 88 START test assert_no_duplicate_cancellation ........................... [RUN]
+[0m20:37:28  10 of 88 PASS assert_no_duplicate_cancellation ................................. [[32mPASS[0m in 0.06s]
+[0m20:37:28  11 of 88 START test assert_no_orphan_cancellation .............................. [RUN]
+[0m20:37:28  6 of 88 PASS accepted_values_stg_rentcars__bookings_currency__BRL__USD__ARS__CLP__COP  [[32mPASS[0m in 0.21s]
+[0m20:37:28  12 of 88 START test assert_refund_not_exceeds_total ............................ [RUN]
+[0m20:37:28  5 of 88 PASS accepted_values_stg_rentcars__bookings_booking_status__confirmed__pending__cancelled__no_show__completed  [[32mPASS[0m in 0.22s]
+[0m20:37:28  13 of 88 START test assert_search_dropoff_after_pickup ......................... [RUN]
+[0m20:37:28  12 of 88 WARN 767 assert_refund_not_exceeds_total .............................. [[33mWARN 767[0m in 0.03s]
+[0m20:37:28  14 of 88 START test commission_range_dim_partners_commission_rate__0_3__0_05 ... [RUN]
+[0m20:37:28  8 of 88 WARN 1835 assert_cancellation_status_consistency ....................... [[33mWARN 1835[0m in 0.25s]
+[0m20:37:28  15 of 88 START test date_order_fct_bookings_dropoff_date__pickup_date .......... [RUN]
+[0m20:37:28  14 of 88 PASS commission_range_dim_partners_commission_rate__0_3__0_05 ......... [[32mPASS[0m in 0.04s]
+[0m20:37:28  16 of 88 START test not_null_dim_partners_commission_rate ...................... [RUN]
+[0m20:37:28  15 of 88 PASS date_order_fct_bookings_dropoff_date__pickup_date ................ [[32mPASS[0m in 0.03s]
+[0m20:37:28  17 of 88 START test not_null_dim_partners_created_at ........................... [RUN]
+[0m20:37:28  16 of 88 PASS not_null_dim_partners_commission_rate ............................ [[32mPASS[0m in 0.04s]
+[0m20:37:28  18 of 88 START test not_null_dim_partners_is_active ............................ [RUN]
+[0m20:37:28  17 of 88 PASS not_null_dim_partners_created_at ................................. [[32mPASS[0m in 0.03s]
+[0m20:37:28  19 of 88 START test not_null_dim_partners_partner_id ........................... [RUN]
+[0m20:37:28  18 of 88 PASS not_null_dim_partners_is_active .................................. [[32mPASS[0m in 0.04s]
+[0m20:37:28  11 of 88 PASS assert_no_orphan_cancellation .................................... [[32mPASS[0m in 0.21s]
+[0m20:37:28  20 of 88 START test not_null_dim_partners_partner_name ......................... [RUN]
+[0m20:37:28  21 of 88 START test not_null_dim_partners_status ............................... [RUN]
+[0m20:37:28  19 of 88 PASS not_null_dim_partners_partner_id ................................. [[32mPASS[0m in 0.04s]
+[0m20:37:28  22 of 88 START test not_null_dim_users_cohort_month ............................ [RUN]
+[0m20:37:28  20 of 88 PASS not_null_dim_partners_partner_name ............................... [[32mPASS[0m in 0.05s]
+[0m20:37:28  21 of 88 PASS not_null_dim_partners_status ..................................... [[32mPASS[0m in 0.06s]
+[0m20:37:28  23 of 88 START test not_null_dim_users_first_seen_at ........................... [RUN]
+[0m20:37:28  24 of 88 START test not_null_dim_users_total_bookings .......................... [RUN]
+[0m20:37:28  13 of 88 WARN 753 assert_search_dropoff_after_pickup ........................... [[33mWARN 753[0m in 0.21s]
+[0m20:37:28  22 of 88 PASS not_null_dim_users_cohort_month .................................. [[32mPASS[0m in 0.04s]
+[0m20:37:28  25 of 88 START test not_null_dim_users_total_sessions .......................... [RUN]
+[0m20:37:28  26 of 88 START test not_null_dim_users_user_id ................................. [RUN]
+[0m20:37:28  23 of 88 PASS not_null_dim_users_first_seen_at ................................. [[32mPASS[0m in 0.06s]
+[0m20:37:28  24 of 88 PASS not_null_dim_users_total_bookings ................................ [[32mPASS[0m in 0.06s]
+[0m20:37:28  27 of 88 START test not_null_fct_bookings_booked_at ............................ [RUN]
+[0m20:37:28  28 of 88 START test not_null_fct_bookings_booking_id ........................... [RUN]
+[0m20:37:28  25 of 88 PASS not_null_dim_users_total_sessions ................................ [[32mPASS[0m in 0.05s]
+[0m20:37:28  26 of 88 PASS not_null_dim_users_user_id ....................................... [[32mPASS[0m in 0.05s]
+[0m20:37:28  29 of 88 START test not_null_fct_bookings_booking_status ....................... [RUN]
+[0m20:37:28  30 of 88 START test not_null_fct_bookings_currency ............................. [RUN]
+[0m20:37:28  27 of 88 PASS not_null_fct_bookings_booked_at .................................. [[32mPASS[0m in 0.06s]
+[0m20:37:28  28 of 88 PASS not_null_fct_bookings_booking_id ................................. [[32mPASS[0m in 0.06s]
+[0m20:37:28  31 of 88 START test not_null_fct_bookings_is_cancelled ......................... [RUN]
+[0m20:37:28  32 of 88 START test not_null_fct_bookings_partner_id ........................... [RUN]
+[0m20:37:28  29 of 88 PASS not_null_fct_bookings_booking_status ............................. [[32mPASS[0m in 0.05s]
+[0m20:37:28  30 of 88 PASS not_null_fct_bookings_currency ................................... [[32mPASS[0m in 0.05s]
+[0m20:37:28  33 of 88 START test not_null_fct_bookings_pickup_date .......................... [RUN]
+[0m20:37:28  34 of 88 START test not_null_fct_bookings_session_id ........................... [RUN]
+[0m20:37:28  31 of 88 PASS not_null_fct_bookings_is_cancelled ............................... [[32mPASS[0m in 0.10s]
+[0m20:37:28  32 of 88 PASS not_null_fct_bookings_partner_id ................................. [[32mPASS[0m in 0.10s]
+[0m20:37:28  35 of 88 START test not_null_fct_sessions_booking_count ........................ [RUN]
+[0m20:37:28  36 of 88 START test not_null_fct_sessions_country .............................. [RUN]
+[0m20:37:28  33 of 88 PASS not_null_fct_bookings_pickup_date ................................ [[32mPASS[0m in 0.09s]
+[0m20:37:28  37 of 88 START test not_null_fct_sessions_device ............................... [RUN]
+[0m20:37:28  34 of 88 PASS not_null_fct_bookings_session_id ................................. [[32mPASS[0m in 0.10s]
+[0m20:37:28  38 of 88 START test not_null_fct_sessions_has_booking .......................... [RUN]
+[0m20:37:28  35 of 88 PASS not_null_fct_sessions_booking_count .............................. [[32mPASS[0m in 0.06s]
+[0m20:37:28  36 of 88 PASS not_null_fct_sessions_country .................................... [[32mPASS[0m in 0.06s]
+[0m20:37:28  39 of 88 START test not_null_fct_sessions_has_search ........................... [RUN]
+[0m20:37:28  37 of 88 PASS not_null_fct_sessions_device ..................................... [[32mPASS[0m in 0.05s]
+[0m20:37:28  40 of 88 START test not_null_fct_sessions_is_bot ............................... [RUN]
+[0m20:37:28  41 of 88 START test not_null_fct_sessions_search_count ......................... [RUN]
+[0m20:37:28  38 of 88 PASS not_null_fct_sessions_has_booking ................................ [[32mPASS[0m in 0.05s]
+[0m20:37:28  42 of 88 START test not_null_fct_sessions_session_id ........................... [RUN]
+[0m20:37:28  39 of 88 PASS not_null_fct_sessions_has_search ................................. [[32mPASS[0m in 0.06s]
+[0m20:37:28  40 of 88 PASS not_null_fct_sessions_is_bot ..................................... [[32mPASS[0m in 0.06s]
+[0m20:37:28  43 of 88 START test not_null_fct_sessions_started_at ........................... [RUN]
+[0m20:37:28  44 of 88 START test not_null_stg_rentcars__bookings_booked_at .................. [RUN]
+[0m20:37:28  41 of 88 PASS not_null_fct_sessions_search_count ............................... [[32mPASS[0m in 0.05s]
+[0m20:37:28  45 of 88 START test not_null_stg_rentcars__bookings_booking_id ................. [RUN]
+[0m20:37:28  42 of 88 PASS not_null_fct_sessions_session_id ................................. [[32mPASS[0m in 0.05s]
+[0m20:37:28  46 of 88 START test not_null_stg_rentcars__bookings_booking_status ............. [RUN]
+[0m20:37:28  43 of 88 PASS not_null_fct_sessions_started_at ................................. [[32mPASS[0m in 0.06s]
+[0m20:37:28  47 of 88 START test not_null_stg_rentcars__bookings_currency ................... [RUN]
+[0m20:37:29  44 of 88 PASS not_null_stg_rentcars__bookings_booked_at ........................ [[32mPASS[0m in 0.20s]
+[0m20:37:29  45 of 88 PASS not_null_stg_rentcars__bookings_booking_id ....................... [[32mPASS[0m in 0.19s]
+[0m20:37:29  48 of 88 START test not_null_stg_rentcars__bookings_partner_id ................. [RUN]
+[0m20:37:29  46 of 88 PASS not_null_stg_rentcars__bookings_booking_status ................... [[32mPASS[0m in 0.18s]
+[0m20:37:29  49 of 88 START test not_null_stg_rentcars__bookings_pickup_date ................ [RUN]
+[0m20:37:29  50 of 88 START test not_null_stg_rentcars__bookings_session_id ................. [RUN]
+[0m20:37:29  47 of 88 PASS not_null_stg_rentcars__bookings_currency ......................... [[32mPASS[0m in 0.18s]
+[0m20:37:29  51 of 88 START test not_null_stg_rentcars__cancellations_booking_id ............ [RUN]
+[0m20:37:29  51 of 88 PASS not_null_stg_rentcars__cancellations_booking_id .................. [[32mPASS[0m in 0.08s]
+[0m20:37:29  52 of 88 START test not_null_stg_rentcars__cancellations_cancellation_id ....... [RUN]
+[0m20:37:29  52 of 88 PASS not_null_stg_rentcars__cancellations_cancellation_id ............. [[32mPASS[0m in 0.07s]
+[0m20:37:29  53 of 88 START test not_null_stg_rentcars__cancellations_cancelled_at .......... [RUN]
+[0m20:37:29  48 of 88 PASS not_null_stg_rentcars__bookings_partner_id ....................... [[32mPASS[0m in 0.22s]
+[0m20:37:29  54 of 88 START test not_null_stg_rentcars__partners_commission_rate ............ [RUN]
+[0m20:37:29  50 of 88 PASS not_null_stg_rentcars__bookings_session_id ....................... [[32mPASS[0m in 0.22s]
+[0m20:37:29  49 of 88 PASS not_null_stg_rentcars__bookings_pickup_date ...................... [[32mPASS[0m in 0.23s]
+[0m20:37:29  55 of 88 START test not_null_stg_rentcars__partners_created_at ................. [RUN]
+[0m20:37:29  56 of 88 START test not_null_stg_rentcars__partners_partner_id ................. [RUN]
+[0m20:37:29  53 of 88 PASS not_null_stg_rentcars__cancellations_cancelled_at ................ [[32mPASS[0m in 0.09s]
+[0m20:37:29  54 of 88 PASS not_null_stg_rentcars__partners_commission_rate .................. [[32mPASS[0m in 0.07s]
+[0m20:37:29  57 of 88 START test not_null_stg_rentcars__partners_partner_name ............... [RUN]
+[0m20:37:29  58 of 88 START test not_null_stg_rentcars__partners_status ..................... [RUN]
+[0m20:37:29  56 of 88 PASS not_null_stg_rentcars__partners_partner_id ....................... [[32mPASS[0m in 0.12s]
+[0m20:37:29  55 of 88 PASS not_null_stg_rentcars__partners_created_at ....................... [[32mPASS[0m in 0.13s]
+[0m20:37:29  59 of 88 START test not_null_stg_rentcars__searches_pickup_date ................ [RUN]
+[0m20:37:29  60 of 88 START test not_null_stg_rentcars__searches_pickup_location ............ [RUN]
+[0m20:37:29  57 of 88 PASS not_null_stg_rentcars__partners_partner_name ..................... [[32mPASS[0m in 0.13s]
+[0m20:37:29  61 of 88 START test not_null_stg_rentcars__searches_search_id .................. [RUN]
+[0m20:37:29  58 of 88 PASS not_null_stg_rentcars__partners_status ........................... [[32mPASS[0m in 0.13s]
+[0m20:37:29  62 of 88 START test not_null_stg_rentcars__searches_searched_at ................ [RUN]
+[0m20:37:29  59 of 88 PASS not_null_stg_rentcars__searches_pickup_date ...................... [[32mPASS[0m in 0.47s]
+[0m20:37:29  60 of 88 PASS not_null_stg_rentcars__searches_pickup_location .................. [[32mPASS[0m in 0.47s]
+[0m20:37:29  63 of 88 START test not_null_stg_rentcars__searches_session_id ................. [RUN]
+[0m20:37:30  64 of 88 START test not_null_stg_rentcars__sessions_country .................... [RUN]
+[0m20:37:30  61 of 88 PASS not_null_stg_rentcars__searches_search_id ........................ [[32mPASS[0m in 0.44s]
+[0m20:37:30  65 of 88 START test not_null_stg_rentcars__sessions_device ..................... [RUN]
+[0m20:37:30  62 of 88 PASS not_null_stg_rentcars__searches_searched_at ...................... [[32mPASS[0m in 0.46s]
+[0m20:37:30  66 of 88 START test not_null_stg_rentcars__sessions_is_bot ..................... [RUN]
+[0m20:37:30  63 of 88 PASS not_null_stg_rentcars__searches_session_id ....................... [[32mPASS[0m in 0.35s]
+[0m20:37:30  67 of 88 START test not_null_stg_rentcars__sessions_session_id ................. [RUN]
+[0m20:37:30  66 of 88 PASS not_null_stg_rentcars__sessions_is_bot ........................... [[32mPASS[0m in 0.31s]
+[0m20:37:30  65 of 88 PASS not_null_stg_rentcars__sessions_device ........................... [[32mPASS[0m in 0.33s]
+[0m20:37:30  64 of 88 PASS not_null_stg_rentcars__sessions_country .......................... [[32mPASS[0m in 0.37s]
+[0m20:37:30  68 of 88 START test not_null_stg_rentcars__sessions_started_at ................. [RUN]
+[0m20:37:30  69 of 88 START test relationships_fct_bookings_partner_id__partner_id__ref_dim_partners_  [RUN]
+[0m20:37:30  70 of 88 START test source_not_null_rentcars_raw_raw_bookings_booking_id ....... [RUN]
+[0m20:37:30  69 of 88 PASS relationships_fct_bookings_partner_id__partner_id__ref_dim_partners_  [[32mPASS[0m in 0.07s]
+[0m20:37:30  71 of 88 START test source_not_null_rentcars_raw_raw_cancellations_cancellation_id  [RUN]
+[0m20:37:30  71 of 88 PASS source_not_null_rentcars_raw_raw_cancellations_cancellation_id ... [[32mPASS[0m in 0.08s]
+[0m20:37:30  72 of 88 START test source_not_null_rentcars_raw_raw_partners_partner_id ....... [RUN]
+[0m20:37:30  72 of 88 PASS source_not_null_rentcars_raw_raw_partners_partner_id ............. [[32mPASS[0m in 0.03s]
+[0m20:37:30  73 of 88 START test source_not_null_rentcars_raw_raw_searches_search_id ........ [RUN]
+[0m20:37:30  67 of 88 PASS not_null_stg_rentcars__sessions_session_id ....................... [[32mPASS[0m in 0.31s]
+[0m20:37:30  74 of 88 START test source_not_null_rentcars_raw_raw_sessions_session_id ....... [RUN]
+[0m20:37:30  70 of 88 PASS source_not_null_rentcars_raw_raw_bookings_booking_id ............. [[32mPASS[0m in 0.30s]
+[0m20:37:30  68 of 88 PASS not_null_stg_rentcars__sessions_started_at ....................... [[32mPASS[0m in 0.31s]
+[0m20:37:30  75 of 88 START test source_unique_rentcars_raw_raw_bookings_booking_id ......... [RUN]
+[0m20:37:30  76 of 88 START test source_unique_rentcars_raw_raw_cancellations_cancellation_id  [RUN]
+[0m20:37:30  76 of 88 WARN 79 source_unique_rentcars_raw_raw_cancellations_cancellation_id .. [[33mWARN 79[0m in 0.14s]
+[0m20:37:30  77 of 88 START test source_unique_rentcars_raw_raw_partners_partner_id ......... [RUN]
+[0m20:37:30  73 of 88 PASS source_not_null_rentcars_raw_raw_searches_search_id .............. [[32mPASS[0m in 0.29s]
+[0m20:37:30  78 of 88 START test source_unique_rentcars_raw_raw_searches_search_id .......... [RUN]
+[0m20:37:30  77 of 88 WARN 2 source_unique_rentcars_raw_raw_partners_partner_id ............. [[33mWARN 2[0m in 0.04s]
+[0m20:37:30  79 of 88 START test source_unique_rentcars_raw_raw_sessions_session_id ......... [RUN]
+[0m20:37:30  74 of 88 PASS source_not_null_rentcars_raw_raw_sessions_session_id ............. [[32mPASS[0m in 0.27s]
+[0m20:37:30  80 of 88 START test unique_dim_partners_partner_id ............................. [RUN]
+[0m20:37:30  80 of 88 PASS unique_dim_partners_partner_id ................................... [[32mPASS[0m in 0.03s]
+[0m20:37:30  81 of 88 START test unique_dim_users_user_id ................................... [RUN]
+[0m20:37:31  75 of 88 WARN 118 source_unique_rentcars_raw_raw_bookings_booking_id ........... [[33mWARN 118[0m in 0.34s]
+[0m20:37:31  82 of 88 START test unique_fct_bookings_booking_id ............................. [RUN]
+[0m20:37:31  82 of 88 PASS unique_fct_bookings_booking_id ................................... [[32mPASS[0m in 0.03s]
+[0m20:37:31  81 of 88 PASS unique_dim_users_user_id ......................................... [[32mPASS[0m in 0.12s]
+[0m20:37:31  83 of 88 START test unique_fct_sessions_session_id ............................. [RUN]
+[0m20:37:31  84 of 88 START test unique_stg_rentcars__bookings_booking_id ................... [RUN]
+[0m20:37:31  79 of 88 WARN 342 source_unique_rentcars_raw_raw_sessions_session_id ........... [[33mWARN 342[0m in 0.25s]
+[0m20:37:31  85 of 88 START test unique_stg_rentcars__cancellations_cancellation_id ......... [RUN]
+[0m20:37:31  83 of 88 PASS unique_fct_sessions_session_id ................................... [[32mPASS[0m in 0.09s]
+[0m20:37:31  78 of 88 WARN 236 source_unique_rentcars_raw_raw_searches_search_id ............ [[33mWARN 236[0m in 0.31s]
+[0m20:37:31  86 of 88 START test unique_stg_rentcars__partners_partner_id ................... [RUN]
+[0m20:37:31  87 of 88 START test unique_stg_rentcars__searches_search_id .................... [RUN]
+[0m20:37:31  86 of 88 PASS unique_stg_rentcars__partners_partner_id ......................... [[32mPASS[0m in 0.05s]
+[0m20:37:31  88 of 88 START test unique_stg_rentcars__sessions_session_id ................... [RUN]
+[0m20:37:31  85 of 88 PASS unique_stg_rentcars__cancellations_cancellation_id ............... [[32mPASS[0m in 0.14s]
+[0m20:37:31  84 of 88 PASS unique_stg_rentcars__bookings_booking_id ......................... [[32mPASS[0m in 0.27s]
+[0m20:37:31  87 of 88 PASS unique_stg_rentcars__searches_search_id .......................... [[32mPASS[0m in 0.29s]
+[0m20:37:31  88 of 88 PASS unique_stg_rentcars__sessions_session_id ......................... [[32mPASS[0m in 0.24s]
+[0m20:37:31  
+[0m20:37:31  Finished running 88 data tests in 0 hours 0 minutes and 3.62 seconds (3.62s).
+[0m20:37:31  
+[0m20:37:31  [33mCompleted with 9 warnings:[0m
+[0m20:37:31  
+[0m20:37:31  [33mWarning in test assert_no_booking_on_inactive_partner (tests/singular/assert_no_booking_on_inactive_partner.sql)[0m
+[0m20:37:31  Got 1574 results, configured to warn if != 0
+[0m20:37:31  
+[0m20:37:31    compiled code at target/compiled/rentcars/tests/singular/assert_no_booking_on_inactive_partner.sql
+[0m20:37:31  
+[0m20:37:31  [33mWarning in test assert_refund_not_exceeds_total (tests/singular/assert_refund_not_exceeds_total.sql)[0m
+[0m20:37:31  Got 767 results, configured to warn if != 0
+[0m20:37:31  
+[0m20:37:31    compiled code at target/compiled/rentcars/tests/singular/assert_refund_not_exceeds_total.sql
+[0m20:37:31  
+[0m20:37:31  [33mWarning in test assert_cancellation_status_consistency (tests/singular/assert_cancellation_status_consistency.sql)[0m
+[0m20:37:31  Got 1835 results, configured to warn if != 0
+[0m20:37:31  
+[0m20:37:31    compiled code at target/compiled/rentcars/tests/singular/assert_cancellation_status_consistency.sql
+[0m20:37:31  
+[0m20:37:31  [33mWarning in test assert_search_dropoff_after_pickup (tests/singular/assert_search_dropoff_after_pickup.sql)[0m
+[0m20:37:31  Got 753 results, configured to warn if != 0
+[0m20:37:31  
+[0m20:37:31    compiled code at target/compiled/rentcars/tests/singular/assert_search_dropoff_after_pickup.sql
+[0m20:37:31  
+[0m20:37:31  [33mWarning in test source_unique_rentcars_raw_raw_cancellations_cancellation_id (models/staging/_sources.yml)[0m
+[0m20:37:31  Got 79 results, configured to warn if != 0
+[0m20:37:31  
+[0m20:37:31    compiled code at target/compiled/rentcars/models/staging/_sources.yml/source_unique_rentcars_raw_raw_cancellations_cancellation_id.sql
+[0m20:37:31  
+[0m20:37:31  [33mWarning in test source_unique_rentcars_raw_raw_partners_partner_id (models/staging/_sources.yml)[0m
+[0m20:37:31  Got 2 results, configured to warn if != 0
+[0m20:37:31  
+[0m20:37:31    compiled code at target/compiled/rentcars/models/staging/_sources.yml/source_unique_rentcars_raw_raw_partners_partner_id.sql
+[0m20:37:31  
+[0m20:37:31  [33mWarning in test source_unique_rentcars_raw_raw_bookings_booking_id (models/staging/_sources.yml)[0m
+[0m20:37:31  Got 118 results, configured to warn if != 0
+[0m20:37:31  
+[0m20:37:31    compiled code at target/compiled/rentcars/models/staging/_sources.yml/source_unique_rentcars_raw_raw_bookings_booking_id.sql
+[0m20:37:31  
+[0m20:37:31  [33mWarning in test source_unique_rentcars_raw_raw_sessions_session_id (models/staging/_sources.yml)[0m
+[0m20:37:31  Got 342 results, configured to warn if != 0
+[0m20:37:31  
+[0m20:37:31    compiled code at target/compiled/rentcars/models/staging/_sources.yml/source_unique_rentcars_raw_raw_sessions_session_id.sql
+[0m20:37:31  
+[0m20:37:31  [33mWarning in test source_unique_rentcars_raw_raw_searches_search_id (models/staging/_sources.yml)[0m
+[0m20:37:31  Got 236 results, configured to warn if != 0
+[0m20:37:31  
+[0m20:37:31    compiled code at target/compiled/rentcars/models/staging/_sources.yml/source_unique_rentcars_raw_raw_searches_search_id.sql
+[0m20:37:31  
+[0m20:37:31  Done. PASS=79 WARN=9 ERROR=0 SKIP=0 TOTAL=88
