@@ -1,0 +1,139 @@
+"""Rentcars Executive Analytics Dashboard - Streamlit Application."""
+
+import sys
+import os
+
+# Ensure repo root is in Python path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+import streamlit as st
+from dashboard.data_loader import (
+    get_connection,
+    load_kpi_summary,
+    load_temporal_data,
+    load_funnel_data,
+    load_cancellation_data,
+    load_partner_performance,
+    load_cohort_data,
+    load_geo_data
+)
+from dashboard.charts.temporal_series import create_temporal_chart
+from dashboard.charts.funnel import create_funnel_chart
+from dashboard.charts.cancellations import (
+    create_cancellation_treemap,
+    create_cancellation_timing_histogram
+)
+from dashboard.charts.partner_performance import create_partner_scatter
+from dashboard.charts.cohort_heatmap import create_cohort_chart
+from dashboard.charts.geo_distribution import create_geo_chart
+
+st.set_page_config(
+    page_title="Rentcars — Analytics Dashboard",
+    page_icon="🚗",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+
+@st.cache_resource
+def init_db_connection():
+    return get_connection()
+
+
+con = init_db_connection()
+
+# Header & Context
+st.title("🚗 Rentcars — Painel Executivo de Analytics")
+st.caption("Visão Consolidada de Aquisição, Faturamento e Parcerias Comerciais | Período: 01/10/2024 a 31/03/2025")
+
+# Sidebar Filters
+with st.sidebar:
+    st.header("🔍 Filtros Globais")
+    
+    currency_options = ["Todas", "BRL", "USD", "ARS", "CLP", "COP"]
+    selected_currency = st.selectbox("Moeda Transacional", currency_options, index=0)
+    
+    country_options = ["AR", "BR", "CL", "CO", "MX", "PE", "US"]
+    selected_countries = st.multiselect("Países de Origem", country_options, default=country_options)
+    
+    device_options = ["desktop", "mobile", "tablet"]
+    selected_devices = st.multiselect("Dispositivo de Acesso", device_options, default=device_options)
+    
+    st.markdown("---")
+    st.markdown("📊 **Arquitetura de Dados:**")
+    st.markdown("- **Motor:** DuckDB (In-Process)")
+    st.markdown("- **Modelagem:** dbt Star Schema (Core)")
+    st.markdown("- **Qualidade:** Expurgo ativo de crawlers")
+
+# Load Data
+kpis = load_kpi_summary(con, currency=selected_currency)
+df_temporal = load_temporal_data(con, currency=selected_currency)
+df_funnel = load_funnel_data(con, countries=selected_countries, devices=selected_devices)
+df_cancel = load_cancellation_data(con)
+df_partners = load_partner_performance(con)
+df_cohort = load_cohort_data(con)
+df_geo = load_geo_data(con)
+
+# Top KPI Metric Cards
+kpi_col1, kpi_col2, kpi_col3, kpi_col4, kpi_col5 = st.columns(5)
+
+with kpi_col1:
+    st.metric("Total de Reservas", f"{kpis['total_bookings']:,}")
+with kpi_col2:
+    prefix = f"{selected_currency} " if selected_currency != "Todas" else "R$ (Agreg.) "
+    st.metric("Faturamento Bruto (GMV)", f"{prefix}{kpis['total_gmv']:,.2f}")
+with kpi_col3:
+    st.metric("Ticket Médio", f"{prefix}{kpis['avg_ticket']:,.2f}")
+with kpi_col4:
+    st.metric("Taxa de Conversão Global", f"{kpis['conversion_rate']:.2f}%")
+with kpi_col5:
+    st.metric("Taxa de Cancelamento", f"{kpis['cancellation_rate']:.2f}%")
+
+st.markdown("---")
+
+# Visualizations Grid - Row 1: Temporal & Funnel
+row1_col1, row1_col2 = st.columns(2)
+
+with row1_col1:
+    fig_temporal = create_temporal_chart(df_temporal)
+    st.plotly_chart(fig_temporal, use_container_width=True)
+
+with row1_col2:
+    fig_funnel = create_funnel_chart(df_funnel)
+    st.plotly_chart(fig_funnel, use_container_width=True)
+
+st.markdown("---")
+
+# Visualizations Grid - Row 2: Cancellations Treemap & Histogram
+row2_col1, row2_col2 = st.columns(2)
+
+with row2_col1:
+    fig_treemap = create_cancellation_treemap(df_cancel)
+    st.plotly_chart(fig_treemap, use_container_width=True)
+
+with row2_col2:
+    fig_timing = create_cancellation_timing_histogram(df_cancel)
+    st.plotly_chart(fig_timing, use_container_width=True)
+
+st.markdown("---")
+
+# Visualizations Grid - Row 3: Partner Performance & Geographic Breakdown
+row3_col1, row3_col2 = st.columns(2)
+
+with row3_col1:
+    fig_partner = create_partner_scatter(df_partners)
+    st.plotly_chart(fig_partner, use_container_width=True)
+
+with row3_col2:
+    fig_geo = create_geo_chart(df_geo)
+    st.plotly_chart(fig_geo, use_container_width=True)
+
+st.markdown("---")
+
+# Visualizations Grid - Row 4: Cohort LTV Maturity
+st.subheader("📈 Análise de Ciclo de Vida e Coortes (LTV)")
+fig_cohort = create_cohort_chart(df_cohort)
+st.plotly_chart(fig_cohort, use_container_width=True)
+
+st.markdown("---")
+st.caption("Rentcars Analytics Engineering Challenge — Desenvolvido com dbt, DuckDB, Plotly & Streamlit.")

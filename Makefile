@@ -28,6 +28,12 @@ dbt-test:
 dashboard:
 	cd dashboard && $(VENV_BIN)/streamlit run app.py
 
+dashboard-export:
+	.venv/bin/python dashboard/export_dashboard.py
+
+presentation-slides:
+	.venv/bin/python dashboard/presentation/generate_slides.py
+
 clean:
 	rm -f dbt/rentcars.duckdb dbt/rentcars.duckdb.wal rentcars.duckdb rentcars.duckdb.wal dev.duckdb dev.duckdb.wal
 	rm -rf dbt/target dbt/dbt_packages dbt/logs
