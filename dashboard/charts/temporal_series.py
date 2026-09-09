@@ -5,7 +5,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 
-def create_temporal_chart(df: pd.DataFrame) -> go.Figure:
+def create_temporal_chart(df: pd.DataFrame, currency: str = "Todas") -> go.Figure:
     """Create a dual-axis chart showing monthly booking volume and total revenue."""
     if df.empty:
         fig = go.Figure()
@@ -56,7 +56,7 @@ def create_temporal_chart(df: pd.DataFrame) -> go.Figure:
     )
 
     fig.update_xaxes(title_text="Mês de Competência", showgrid=True)
-    fig.update_yaxes(title_text="Volume de Reservas", secondary_y=False, showgrid=True)
-    fig.update_yaxes(title_text="Receita Total (Moeda Original)", secondary_y=True, showgrid=False)
+    curr_title = f"Receita Total ({'R$ Consolidado' if currency == 'Todas' or not currency else currency})"
+    fig.update_yaxes(title_text=curr_title, secondary_y=True, showgrid=False)
 
     return fig

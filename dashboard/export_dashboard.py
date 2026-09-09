@@ -126,7 +126,7 @@ def export_charts_and_pdf():
     # Cards de KPI
     kpi_cards = [
         ("Total de Reservas", f"{kpis['total_bookings']:,}".replace(",", "."), "Volume transacionado"),
-        ("Receita Total (GMV)", f"R$ {kpis['total_gmv']:,.2f}".replace(",", "X").replace(".", ",").replace("X", "."), "GMV nominal consolidado"),
+        ("Receita Total (GMV)", f"R$ {kpis['total_gmv']:,.2f}".replace(",", "X").replace(".", ",").replace("X", "."), "GMV consolidado em BRL"),
         ("Taxa de Conversao", f"{kpis['conversion_rate']:.2f}%", "Sessoes convertidas"),
         ("Taxa Cancelamento", f"{kpis['cancellation_rate']:.2f}%", "Proporcao desfeita"),
     ]
