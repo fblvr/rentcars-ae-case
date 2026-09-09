@@ -19,13 +19,19 @@ models:
       tags: ["core", "usuarios"]
     columns:
       - name: user_id
-        description: "Chave primária do usuário autenticado (UUID)."
+        description: "Chave primária do usuário autenticado (UUID) ou 'ANONYMOUS_VISITOR'."
         tests:
           - unique
           - not_null
         meta:
           contains_pii: true
           classification: Restricted
+      - name: user_type
+        description: "Tipo de usuário: 'visitor' para a entidade anônima consolidada, 'registered' para clientes cadastrados."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['visitor', 'registered']
       - name: first_session_at
         description: "Timestamp da primeira sessão de navegação conhecida do usuário."
       - name: first_booking_at

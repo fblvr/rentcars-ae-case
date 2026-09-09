@@ -19,10 +19,18 @@ models:
           - unique
           - not_null
       - name: user_id
-        description: "Identificador único do usuário logado (UUID). Nulo indica visitante anônimo."
+        description: "Identificador único do usuário logado (UUID) ou ANONYMOUS_VISITOR para visitantes não logados."
+        tests:
+          - not_null
         meta:
           contains_pii: true
           classification: Restricted
+      - name: user_type
+        description: "Classificação semântica do usuário na sessão: 'visitor' para anônimos, 'registered' para usuários com identificador."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['visitor', 'registered']
       - name: started_at
         description: "Timestamp de início da navegação."
         tests:

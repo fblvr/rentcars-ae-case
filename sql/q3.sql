@@ -7,7 +7,7 @@ WITH user_cohorts AS (
         user_id,
         DATE_TRUNC('month', MIN(started_at))::DATE AS cohort_month
     FROM fct_sessions
-    WHERE user_id IS NOT NULL
+    WHERE user_type = 'registered'
       AND is_bot = FALSE
     GROUP BY user_id
 ),
@@ -17,7 +17,7 @@ user_revenue AS (
         ROUND(SUM(total_amount), 2) AS user_revenue,
         COUNT(booking_id) AS user_bookings
     FROM fct_bookings
-    WHERE user_id IS NOT NULL
+    WHERE user_type = 'registered'
       AND booking_status IN ('confirmed', 'completed')
       AND total_amount IS NOT NULL
     GROUP BY user_id

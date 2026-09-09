@@ -2,7 +2,11 @@ WITH source_bookings AS (
     SELECT
         CAST(booking_id AS VARCHAR) AS booking_id,
         CAST(session_id AS VARCHAR) AS session_id,
-        CAST(user_id AS VARCHAR) AS user_id,
+        COALESCE(CAST(user_id AS VARCHAR), 'ANONYMOUS_VISITOR') AS user_id,
+        CASE 
+            WHEN user_id IS NULL OR TRIM(CAST(user_id AS VARCHAR)) = '' THEN 'visitor'
+            ELSE 'registered'
+        END AS user_type,
         CAST(partner_id AS VARCHAR) AS partner_id,
         CAST(booked_at AS TIMESTAMP) AS booked_at,
         CAST(pickup_date AS DATE) AS pickup_date,
@@ -30,6 +34,7 @@ deduplicated_bookings AS (
         booking_id,
         session_id,
         user_id,
+        user_type,
         partner_id,
         booked_at,
         pickup_date,

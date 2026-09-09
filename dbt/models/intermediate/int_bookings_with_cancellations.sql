@@ -37,6 +37,7 @@ joined AS (
         b.booking_id,
         b.session_id,
         b.user_id,
+        b.user_type,
         b.partner_id,
         b.booked_at,
         b.pickup_date,

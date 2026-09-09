@@ -366,7 +366,7 @@ def load_cohort_data(
     sess_where = "WHERE " + " AND ".join(sess_clauses)
 
     bkg_clauses = [
-        "fb.user_id IS NOT NULL",
+        "fb.user_type = 'registered'",
         "fb.booking_status IN ('confirmed', 'completed')",
         "fb.total_amount IS NOT NULL"
     ]
@@ -383,7 +383,7 @@ def load_cohort_data(
             DATE_TRUNC('month', MIN(s.started_at))::DATE AS cohort_month
         FROM fct_sessions s
         {sess_where}
-          AND s.user_id IS NOT NULL
+          AND s.user_type = 'registered'
         GROUP BY s.user_id
     ),
     user_revenue AS (

@@ -17,6 +17,7 @@ final AS (
         booking_id,
         session_id,
         user_id,
+        user_type,
         partner_id,
         booked_at,
         pickup_date,
