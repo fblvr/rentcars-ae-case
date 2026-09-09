@@ -270,7 +270,15 @@ Para validar a integridade da camada de carga de dados (`data_loader.py`) e rend
 ```bash
 make pytest
 ```
-> Executa 18 testes unitários via `pytest`, cobrindo limites numéricos de KPIs, conversão multimoeda para BRL, propagação de filtros cruzados (país, device, data), invariantes de funil, tratamento de dataframes vazios e tolerância a falhas.
+> Executa 20 testes unitários via `pytest`, cobrindo limites numéricos de KPIs, conversão multimoeda para BRL, tagging semântico de usuários, isolamento de cohorts, propagação de filtros cruzados (país, device, data), invariantes de funil, tratamento de dataframes vazios e tolerância a falhas.
+
+---
+
+### 2.7 Manual Operacional e Troubleshooting
+
+Para procedimentos avançados de manutenção e sustentação operacional (como Full Refresh de tabelas incrementais, desbloqueio de travas de concorrência no DuckDB, simulação de novas cargas D+1 e resolução de erros catalogados), consulte o guia prático:
+
+👉 **[RUNBOOK.md](RUNBOOK.md) — Manual de Operações e Troubleshooting**
 
 ---
 
@@ -281,6 +289,7 @@ Abaixo o mapa de navegação completo dos entregáveis requisitados no case:
 ```text
 rentcars-ae-case/
 ├── README.md                            ← Guia de execução, arquitetura e decisões técnicas (este documento)
+├── RUNBOOK.md                           ← Manual de operações, manutenção e troubleshooting de incidentes
 ├── governance.md                        ← [DESAFIO 4] Catálogo de dados, SLAs, Política de PII e Auditoria
 ├── Makefile                             ← Automação centralizada (setup, build, test, dashboard)
 ├── requirements.txt                     ← Dependências Python (DuckDB, dbt, Streamlit, Plotly, fpdf2)
