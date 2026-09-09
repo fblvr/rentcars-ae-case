@@ -2,6 +2,7 @@
 
 import sys
 import os
+import datetime
 
 # Ensure repo root is in Python path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -26,8 +27,7 @@ from dashboard.charts.cancellations import (
 from dashboard.charts.partner_performance import create_partner_scatter
 from dashboard.charts.cohort_heatmap import create_cohort_chart
 from dashboard.charts.geo_distribution import create_geo_chart
-
-from dashboard.charts.theme import CUSTOM_CSS
+from dashboard.charts.theme import get_theme_config
 
 st.set_page_config(
     page_title="Rentcars — Analytics Dashboard",
@@ -36,8 +36,15 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Inject Rentcars brand CSS
-st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+# ------------------------------------------------------------------------------
+# 1. Global Theme Management & CSS Injection
+# ------------------------------------------------------------------------------
+if "theme_mode" not in st.session_state:
+    st.session_state.theme_mode = "Dark"
+
+is_dark = st.session_state.theme_mode == "Dark"
+theme_cfg = get_theme_config(is_dark=is_dark)
+st.markdown(theme_cfg["css"], unsafe_allow_html=True)
 
 
 @st.cache_resource
@@ -51,11 +58,25 @@ con = init_db_connection()
 st.title("🚗 Rentcars — Painel Executivo de Analytics")
 st.caption("Visão Consolidada de Aquisição, Faturamento e Parcerias Comerciais | Período: 01/10/2024 a 31/03/2025")
 
-import datetime
-
-# Sidebar Filters
+# ------------------------------------------------------------------------------
+# 2. Sidebar Filters & Theme Switcher
+# ------------------------------------------------------------------------------
 with st.sidebar:
-    st.header("🔍 Filtros Globais")
+    st.header("⚙️ Configurações & Filtros")
+
+    # Dark / Light Mode Switcher (Dynamic label & icon)
+    toggle_label = "☀️ Modo Claro" if is_dark else "🌙 Modo Escuro"
+    switch_triggered = st.toggle(
+        toggle_label,
+        value=False,
+        key=f"theme_toggle_{st.session_state.theme_mode}"
+    )
+    if switch_triggered:
+        st.session_state.theme_mode = "Light" if is_dark else "Dark"
+        st.rerun()
+
+    st.markdown("---")
+    st.subheader("🔍 Filtros Globais")
     
     currency_options = ["Todas", "BRL", "USD", "ARS", "CLP", "COP"]
     selected_currency = st.selectbox("Moeda Transacional", currency_options, index=0)
@@ -86,7 +107,9 @@ with st.sidebar:
     st.markdown("- **Qualidade:** Expurgo ativo de crawlers")
     st.markdown("- **Câmbio:** Taxas estáticas para consolidação em BRL")
 
-# Load Data reacting to all sidebar filters
+# ------------------------------------------------------------------------------
+# 3. Data Retrieval
+# ------------------------------------------------------------------------------
 kpis = load_kpi_summary(
     con,
     currency=selected_currency,
@@ -142,16 +165,20 @@ if kpis["total_bookings"] == 0 and kpis["total_sessions"] == 0:
     st.warning("⚠️ Não há dados disponíveis para os filtros selecionados. Por favor ajuste os parâmetros.")
     st.stop()
 
-# Top KPI Metric Cards
+# ------------------------------------------------------------------------------
+# 4. Top Executive KPI Metric Cards
+# ------------------------------------------------------------------------------
+currency_suffix = " (BRL Consolidado)" if selected_currency == "Todas" else f" ({selected_currency})"
+curr_symbol = "R$" if selected_currency == "Todas" else selected_currency
+
 kpi_col1, kpi_col2, kpi_col3, kpi_col4, kpi_col5 = st.columns(5)
 
 with kpi_col1:
     st.metric("Total de Reservas", f"{kpis['total_bookings']:,}")
 with kpi_col2:
-    prefix = f"{selected_currency} " if selected_currency != "Todas" else "R$ (Consolidado) "
-    st.metric("Faturamento Bruto (GMV)", f"{prefix}{kpis['total_gmv']:,.2f}")
+    st.metric(f"Faturamento Bruto (GMV){currency_suffix}", f"{curr_symbol} {kpis['total_gmv']:,.2f}")
 with kpi_col3:
-    st.metric("Ticket Médio", f"{prefix}{kpis['avg_ticket']:,.2f}")
+    st.metric(f"Ticket Médio{currency_suffix}", f"{curr_symbol} {kpis['avg_ticket']:,.2f}")
 with kpi_col4:
     st.metric("Taxa de Conversão Global", f"{kpis['conversion_rate']:.2f}%")
 with kpi_col5:
@@ -159,48 +186,52 @@ with kpi_col5:
 
 st.markdown("---")
 
-# Visualizations Grid - Row 1: Temporal & Funnel
+# ------------------------------------------------------------------------------
+# 5. Visualizations Grid
+# ------------------------------------------------------------------------------
+
+# Row 1: Sazonalidade Temporal & Funil de Conversão
 row1_col1, row1_col2 = st.columns(2)
 
 with row1_col1:
-    fig_temporal = create_temporal_chart(df_temporal, currency=selected_currency)
+    fig_temporal = create_temporal_chart(df_temporal, currency=selected_currency, is_dark=is_dark)
     st.plotly_chart(fig_temporal, use_container_width=True)
 
 with row1_col2:
-    fig_funnel = create_funnel_chart(df_funnel)
+    fig_funnel = create_funnel_chart(df_funnel, is_dark=is_dark)
     st.plotly_chart(fig_funnel, use_container_width=True)
 
 st.markdown("---")
 
-# Visualizations Grid - Row 2: Cancellations Treemap & Histogram
+# Row 2: Cancelamentos - Motivos (Treemap) & Antecedência (Histograma)
 row2_col1, row2_col2 = st.columns(2)
 
 with row2_col1:
-    fig_treemap = create_cancellation_treemap(df_cancel)
+    fig_treemap = create_cancellation_treemap(df_cancel, is_dark=is_dark)
     st.plotly_chart(fig_treemap, use_container_width=True)
 
 with row2_col2:
-    fig_timing = create_cancellation_timing_histogram(df_cancel)
+    fig_timing = create_cancellation_timing_histogram(df_cancel, is_dark=is_dark)
     st.plotly_chart(fig_timing, use_container_width=True)
 
 st.markdown("---")
 
-# Visualizations Grid - Row 3: Partner Performance & Geographic Breakdown
+# Row 3: Performance de Parceiros (Z-Score) & Distribuição Geográfica
 row3_col1, row3_col2 = st.columns(2)
 
 with row3_col1:
-    fig_partner = create_partner_scatter(df_partners)
+    fig_partner = create_partner_scatter(df_partners, is_dark=is_dark)
     st.plotly_chart(fig_partner, use_container_width=True)
 
 with row3_col2:
-    fig_geo = create_geo_chart(df_geo)
+    fig_geo = create_geo_chart(df_geo, is_dark=is_dark)
     st.plotly_chart(fig_geo, use_container_width=True)
 
 st.markdown("---")
 
-# Visualizations Grid - Row 4: Cohort LTV Maturity
+# Row 4: Ciclo de Vida e Coortes LTV
 st.subheader("📈 Análise de Ciclo de Vida e Coortes (LTV)")
-fig_cohort = create_cohort_chart(df_cohort)
+fig_cohort = create_cohort_chart(df_cohort, is_dark=is_dark)
 st.plotly_chart(fig_cohort, use_container_width=True)
 
 st.markdown("---")
