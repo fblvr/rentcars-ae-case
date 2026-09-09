@@ -28,7 +28,7 @@ def create_geo_chart(df: pd.DataFrame, is_dark: bool = False) -> go.Figure:
         horizontal_spacing=0.08
     )
 
-    # Subplot 1: Volume of Sessions
+    # Subplot 1: Volume of Sessions (Dark blue bars -> White text for maximum contrast)
     fig.add_trace(
         go.Bar(
             y=sorted_df["country"],
@@ -38,13 +38,13 @@ def create_geo_chart(df: pd.DataFrame, is_dark: bool = False) -> go.Figure:
             marker_color=t["primary"],
             text=sorted_df["total_sessions"].apply(lambda v: f"{v:,}"),
             textposition="auto",
-            textfont=dict(color=t["text"]),
+            textfont=dict(color="#FFFFFF", family="'Inter', sans-serif"),
             hovertemplate="<b>País %{y}</b><br>🌐 Tráfego: <b>%{x:,} sessões</b><extra></extra>"
         ),
         row=1, col=1
     )
 
-    # Subplot 2: Conversion Rate (%)
+    # Subplot 2: Conversion Rate (%) (Amber bars -> Black/dark text for maximum contrast)
     fig.add_trace(
         go.Bar(
             y=sorted_df["country"],
@@ -54,7 +54,7 @@ def create_geo_chart(df: pd.DataFrame, is_dark: bool = False) -> go.Figure:
             marker_color=t["accent"],
             text=sorted_df["conversion_rate"].apply(lambda v: f"{v:.2f}%"),
             textposition="auto",
-            textfont=dict(color=t["text"]),
+            textfont=dict(color="#0F172A", family="'Inter', sans-serif"),
             hovertemplate="<b>País %{y}</b><br>🚀 Conversão: <b>%{x:.2f}%</b><extra></extra>"
         ),
         row=1, col=2
