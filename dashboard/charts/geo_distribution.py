@@ -4,13 +4,19 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
+try:
+    from dashboard.charts.theme import get_theme_config, apply_plotly_theme
+except ImportError:
+    from theme import get_theme_config, apply_plotly_theme
 
-def create_geo_chart(df: pd.DataFrame) -> go.Figure:
+
+def create_geo_chart(df: pd.DataFrame, is_dark: bool = False) -> go.Figure:
     """Create a side-by-side horizontal bar chart comparing volume and conversion by country."""
+    t = get_theme_config(is_dark)
+
     if df.empty:
         fig = go.Figure()
-        fig.update_layout(title="Sem dados geográficos")
-        return fig
+        return apply_plotly_theme(fig, is_dark, title="Sem dados geográficos")
 
     sorted_df = df.sort_values("total_sessions", ascending=True)
 
@@ -22,44 +28,45 @@ def create_geo_chart(df: pd.DataFrame) -> go.Figure:
         horizontal_spacing=0.08
     )
 
-    # Subplot 1: Volume of Sessions
+    # Subplot 1: Volume of Sessions (Dark blue bars -> White text for maximum contrast)
     fig.add_trace(
         go.Bar(
             y=sorted_df["country"],
             x=sorted_df["total_sessions"],
             orientation="h",
             name="Sessões",
-            marker_color="#37474F",
+            marker_color=t["primary"],
             text=sorted_df["total_sessions"].apply(lambda v: f"{v:,}"),
             textposition="auto",
-            hovertemplate="País: %{y}<br>Sessões: %{x:,}<extra></extra>"
+            textfont=dict(color="#FFFFFF", family="'Inter', sans-serif"),
+            hovertemplate="<b>País %{y}</b><br>🌐 Tráfego: <b>%{x:,} sessões</b><extra></extra>"
         ),
         row=1, col=1
     )
 
-    # Subplot 2: Conversion Rate (%)
+    # Subplot 2: Conversion Rate (%) (Amber bars -> Black/dark text for maximum contrast)
     fig.add_trace(
         go.Bar(
             y=sorted_df["country"],
             x=sorted_df["conversion_rate"],
             orientation="h",
             name="Taxa de Conversão",
-            marker_color="#00897B",
+            marker_color=t["accent"],
             text=sorted_df["conversion_rate"].apply(lambda v: f"{v:.2f}%"),
             textposition="auto",
-            hovertemplate="País: %{y}<br>Conversão: %{x:.2f}%<extra></extra>"
+            textfont=dict(color="#0F172A", family="'Inter', sans-serif"),
+            hovertemplate="<b>País %{y}</b><br>🚀 Conversão: <b>%{x:.2f}%</b><extra></extra>"
         ),
         row=1, col=2
     )
 
-    fig.update_layout(
-        title="<b>Comparativo Geográfico: Tráfego x Eficiência de Conversão</b>",
-        template="plotly_white",
-        showlegend=False,
-        margin=dict(l=40, r=40, t=60, b=40)
+    fig.update_layout(showlegend=False)
+
+    fig.update_xaxes(title_text="Total de Sessões", row=1, col=1)
+    fig.update_xaxes(title_text="Conversão (%)", row=1, col=2)
+
+    return apply_plotly_theme(
+        fig,
+        is_dark,
+        title="<b>Comparativo Geográfico: Tráfego x Eficiência de Conversão</b>"
     )
-
-    fig.update_xaxes(title_text="Total de Sessões", row=1, col=1, showgrid=True)
-    fig.update_xaxes(title_text="Conversão (%)", row=1, col=2, showgrid=True)
-
-    return fig
