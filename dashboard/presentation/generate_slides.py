@@ -1,310 +1,558 @@
-"""Generate executive presentation slides in PDF format using fpdf2."""
+"""Generate executive presentation slides in PDF format using fpdf2.
+
+Strictly adheres to Rentcars Brand Design System and visual styling from Streamlit dashboard.
+"""
 
 import os
+import sys
 from fpdf import FPDF
+from fpdf.enums import XPos, YPos
+
+# ==============================================================================
+# RENTCARS BRAND DESIGN TOKENS
+# ==============================================================================
+COLOR_NAVY = (27, 20, 100)          # #1B1464 - Deep Royal Navy
+COLOR_NAVY_100 = (45, 43, 140)      # #2D2B8C - Primary 100
+COLOR_AMBER = (247, 167, 10)        # #F7A70A - Rentcars Amber (Cars)
+COLOR_AMBER_LIGHT = (255, 202, 79)  # #FFCA4F - Amber Highlight
+COLOR_TEXT_DARK = (15, 23, 42)      # #0F172A - High Contrast Dark Slate
+COLOR_TEXT_MUTED = (71, 85, 105)    # #475569 - Secondary Slate
+COLOR_TEXT_SUBTLE = (100, 116, 139) # #64748B - Caption Text
+COLOR_BORDER = (226, 232, 240)      # #E2E8F0 - Clean Slate Border
+COLOR_SURFACE = (255, 255, 255)     # #FFFFFF - White Card Surface
+COLOR_BG_LIGHT = (248, 250, 252)    # #F8FAFC - Soft Background Tint
+COLOR_DANGER = (220, 38, 38)        # #DC2626 - Alert Crimson
+COLOR_DANGER_BG = (254, 242, 242)   # #FEF2F2 - Soft Red Tint
+COLOR_DANGER_BORDER = (254, 202, 202) # #FECACA - Danger Border
+COLOR_WARNING_BG = (255, 251, 235)  # #FFFBEB - Amber Tinted BG
+COLOR_WARNING_BORDER = (253, 230, 138) # #FDE68A - Amber Border
 
 
 class PresentationPDF(FPDF):
+    """Executive deck generator for Rentcars leadership."""
+
     def __init__(self):
         super().__init__(orientation="L", unit="mm", format="A4")
         self.set_auto_page_break(auto=False)
+        self.alias_nb_pages()
 
-    def draw_slide_header(self, title: str, subtitle: str, slide_num: int):
-        # Top banner background
-        self.set_fill_color(13, 71, 161)  # Rentcars Navy
-        self.rect(0, 0, 297, 24, "F")
+    def draw_slide_header(self, title: str, subtitle: str, slide_num: int, total_slides: int = 5):
+        """Draw Rentcars Deep Royal Navy banner with Vibrant Amber stripe and badges."""
+        # Top banner background (Deep Navy)
+        self.set_fill_color(*COLOR_NAVY)
+        self.rect(0, 0, 297, 20, "F")
 
-        # Header Title
-        self.set_xy(15, 5)
-        self.set_font("Helvetica", "B", 16)
+        # Accent stripe immediately below header (Rentcars Amber)
+        self.set_fill_color(*COLOR_AMBER)
+        self.rect(0, 20, 297, 2.5, "F")
+
+        # Brand Lockup Title
+        self.set_xy(15, 4)
+        self.set_font("Helvetica", "B", 13)
         self.set_text_color(255, 255, 255)
-        self.cell(200, 8, title, ln=False)
+        self.cell(28, 6, "RENTCARS", new_x=XPos.RIGHT, new_y=YPos.TOP)
 
-        # Header Subtitle
-        self.set_xy(15, 14)
-        self.set_font("Helvetica", "", 10)
-        self.set_text_color(179, 229, 252)
-        self.cell(200, 6, subtitle, ln=False)
+        self.set_font("Helvetica", "", 11)
+        self.set_text_color(*COLOR_AMBER_LIGHT)
+        self.cell(4, 6, " | ", new_x=XPos.RIGHT, new_y=YPos.TOP)
 
-        # Slide Number
-        self.set_xy(260, 8)
-        self.set_font("Helvetica", "B", 12)
+        self.set_font("Helvetica", "B", 11)
         self.set_text_color(255, 255, 255)
-        # Footer
-        self.set_xy(15, 198)
-        self.set_font("Helvetica", "I", 8)
-        self.set_text_color(120, 144, 156)
-        self.cell(200, 5, "Rentcars Analytics Engineering - Apresentacao Executiva | Out/2024 a Mar/2025")
+        self.cell(165, 6, title, new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+        # Slide Number Pill Badge on Top Right
+        self.set_xy(238, 4.2)
+        self.set_fill_color(*COLOR_NAVY_100)
+        self.set_draw_color(*COLOR_AMBER)
+        self.rect(238, 4.2, 44, 6.5, style="FD", round_corners=True, corner_radius=1.5)
+        self.set_xy(238, 4.2)
+        self.set_font("Helvetica", "B", 7.5)
+        self.set_text_color(*COLOR_AMBER_LIGHT)
+        self.cell(44, 6.5, f"SLIDE 0{slide_num} / 0{total_slides}", align="C", new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+        # Subtitle below title
+        self.set_xy(15, 11)
+        self.set_font("Helvetica", "", 8.5)
+        self.set_text_color(203, 213, 225)
+        self.cell(200, 5, subtitle, new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+    def draw_footer(self):
+        """Draw clean modern footer with page numbers and metadata."""
+        self.set_draw_color(*COLOR_BORDER)
+        self.set_line_width(0.3)
+        self.line(15, 200, 282, 200)
+
+        # Amber square indicator
+        self.set_fill_color(*COLOR_AMBER)
+        self.rect(15, 202.5, 2.5, 2.5, "F")
+
+        self.set_xy(19, 201)
+        self.set_font("Helvetica", "", 8)
+        self.set_text_color(*COLOR_TEXT_MUTED)
+        self.cell(170, 5, "Rentcars Analytics Engineering - Apresentacao Executiva | dbt Core + DuckDB", new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+        self.set_xy(210, 201)
+        self.set_font("Helvetica", "B", 8)
+        self.set_text_color(*COLOR_NAVY)
+        self.cell(72, 5, f"Confidencial - Uso Interno | Pagina {self.page_no()} de {{nb}}", align="R", new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+    def draw_kpi_card(self, x: float, y: float, w: float, h: float, title: str, val: str, sub: str):
+        """Draw metric card matching Streamlit stMetric: white card, rounded corners, amber top strip."""
+        self.set_fill_color(*COLOR_SURFACE)
+        self.set_draw_color(*COLOR_BORDER)
+        self.set_line_width(0.3)
+        self.rect(x, y, w, h, style="FD", round_corners=True, corner_radius=2.5)
+
+        # Top Amber accent bar
+        self.set_fill_color(*COLOR_AMBER)
+        self.rect(x, y, w, 2.5, "F", round_corners=True, corner_radius=1.0)
+
+        # Title Label
+        self.set_xy(x + 3.5, y + 5)
+        self.set_font("Helvetica", "B", 7.5)
+        self.set_text_color(*COLOR_TEXT_MUTED)
+        self.cell(w - 7, 4.5, title.upper(), new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+        # Big Metric Value
+        self.set_xy(x + 3.5, y + 12)
+        self.set_font("Helvetica", "B", 13)
+        self.set_text_color(*COLOR_NAVY)
+        self.cell(w - 7, 8, val, new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+        # Subtitle caption
+        self.set_xy(x + 3.5, y + 24)
+        self.set_font("Helvetica", "", 7.5)
+        self.set_text_color(*COLOR_TEXT_SUBTLE)
+        self.multi_cell(w - 7, 4, sub)
+
+    def draw_content_card(self, x: float, y: float, w: float, h: float, title: str, subtitle: str = ""):
+        """Draw white rounded card container for structured takeaways."""
+        self.set_fill_color(*COLOR_SURFACE)
+        self.set_draw_color(*COLOR_BORDER)
+        self.set_line_width(0.3)
+        self.rect(x, y, w, h, style="FD", round_corners=True, corner_radius=2.5)
+
+        # Top subtle bar
+        self.set_fill_color(*COLOR_NAVY)
+        self.rect(x, y, w, 2.0, "F", round_corners=True, corner_radius=1.0)
+
+        # Card Title
+        self.set_xy(x + 5, y + 5)
+        self.set_font("Helvetica", "B", 10.5)
+        self.set_text_color(*COLOR_TEXT_DARK)
+        self.cell(w - 10, 5, title, new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+        if subtitle:
+            self.set_xy(x + 5, y + 10.5)
+            self.set_font("Helvetica", "", 7.5)
+            self.set_text_color(*COLOR_TEXT_MUTED)
+            self.cell(w - 10, 4, subtitle, new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+    def draw_chart_container(self, x: float, y: float, w: float, h: float, module_code: str, title: str, img_path: str):
+        """Draw container for chart screenshot with amber header accent."""
+        self.set_fill_color(*COLOR_SURFACE)
+        self.set_draw_color(*COLOR_BORDER)
+        self.set_line_width(0.3)
+        self.rect(x, y, w, h, style="FD", round_corners=True, corner_radius=2.5)
+
+        # Top Amber accent bar
+        self.set_fill_color(*COLOR_AMBER)
+        self.rect(x, y, w, 2.2, "F", round_corners=True, corner_radius=1.0)
+
+        # Pill badge
+        self.set_fill_color(*COLOR_NAVY)
+        self.set_draw_color(*COLOR_NAVY)
+        self.rect(x + 4, y + 4.5, 20, 5, style="FD", round_corners=True, corner_radius=1.5)
+        self.set_xy(x + 4, y + 4.5)
+        self.set_font("Helvetica", "B", 6.5)
+        self.set_text_color(255, 255, 255)
+        self.cell(20, 5, module_code, align="C", new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+        # Title
+        self.set_xy(x + 27, y + 4.5)
+        self.set_font("Helvetica", "B", 9)
+        self.set_text_color(*COLOR_TEXT_DARK)
+        self.cell(w - 32, 5, title, new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+        # Embed Image
+        if os.path.exists(img_path):
+            img_x = x + 3
+            img_y = y + 12
+            img_w = w - 6
+            img_h = h - 15
+            self.image(img_path, x=img_x, y=img_y, w=img_w, h=img_h)
 
 
 def build_slides():
+    screenshots_dir = os.path.join("dashboard", "exports", "screenshots")
     pdf = PresentationPDF()
-    pdf.set_font("Helvetica", "", 11)
 
-    # -------------------------------------------------------------
-    # SLIDE 1: Contexto e Métricas Globais
-    # -------------------------------------------------------------
+    # Chart paths
+    temporal_png = os.path.join(screenshots_dir, "01_temporal_gmv.png")
+    funnel_png = os.path.join(screenshots_dir, "02_conversion_funnel.png")
+    treemap_png = os.path.join(screenshots_dir, "03_cancellation_treemap.png")
+    hist_png = os.path.join(screenshots_dir, "04_cancellation_histogram.png")
+
+    # ==========================================================================
+    # SLIDE 1: Contexto e Métricas Globais da Operação
+    # ==========================================================================
     pdf.add_page()
-    pdf.draw_slide_header("Contexto Operacional e Métricas Globais", "Visão Consolidada do Marketplace Rentcars", 1)
+    pdf.draw_slide_header("Contexto Operacional e Metricas Globais", "Visao Consolidada do Marketplace Rentcars | Out/2024 a Mar/2025", 1)
 
-    # Metric Cards
+    # 4 Top KPI Metric Cards across printable width (267mm)
+    # Width = 64mm, Gap = 3.6mm
     cards = [
-        ("Volume de Tráfego", "116.403 Sessões", "Após expurgo de 3.597 crawlers/bots"),
-        ("Transacional Concluído", "18.004 Reservas", "Movimentando R$ 26,5M em GMV bruto"),
-        ("Ticket Médio", "R$ 2.619,98", "Média ponderada por reserva concluída"),
-        ("Eficiência de Conversão", "13,95% CvR Global", "Proporção de sessões que geram reservas"),
+        ("Volume de Trafego", "116.403 Sessoes", "Apos expurgo ativo de 3.597 crawlers/bots"),
+        ("Transacional Concluido", "18.004 Reservas", "Movimentando R$ 26,5M em GMV consolidado"),
+        ("Ticket Medio", "R$ 2.619,98", "Media ponderada em BRL por reserva concluida"),
+        ("Eficiencia de Conversao", "13,95% CvR Global", "Proporcao global de sessoes que geram reservas"),
     ]
 
+    card_w = 64.0
+    card_gap = 3.6
     for i, (title, val, desc) in enumerate(cards):
-        x = 15 + i * 68
-        y = 35
-        pdf.set_fill_color(240, 244, 248)
-        pdf.set_draw_color(207, 216, 220)
-        pdf.rect(x, y, 64, 45, "FD")
+        x = 15 + i * (card_w + card_gap)
+        pdf.draw_kpi_card(x, 28, card_w, 37, title, val, desc)
 
-        pdf.set_xy(x + 4, y + 5)
-        pdf.set_font("Helvetica", "B", 10)
-        pdf.set_text_color(55, 71, 79)
-        pdf.cell(56, 5, title, ln=True)
+    # Bottom Content: 2 Cards Side by Side
+    # Left Card: Pilares Estruturais da Operação
+    pdf.draw_content_card(15, 71, 131, 123, "Pilares Estruturais da Operacao Avaliada", "Dimensoes fundamentais de mercado e agregacao")
 
-        pdf.set_xy(x + 4, y + 14)
-        pdf.set_font("Helvetica", "B", 14)
-        pdf.set_text_color(13, 71, 161)
-        pdf.cell(56, 8, val, ln=True)
-
-        pdf.set_xy(x + 4, y + 26)
-        pdf.set_font("Helvetica", "", 8)
-        pdf.set_text_color(84, 110, 122)
-        pdf.multi_cell(56, 4, desc)
-
-    # Content Box
-    pdf.set_fill_color(255, 255, 255)
-    pdf.set_draw_color(176, 190, 197)
-    pdf.rect(15, 90, 267, 95, "D")
-
-    pdf.set_xy(20, 96)
-    pdf.set_font("Helvetica", "B", 12)
-    pdf.set_text_color(38, 50, 56)
-    pdf.cell(200, 6, "Pilares Estruturais da Operação Avaliada:", ln=True)
-
-    bullets = [
-        "Escala Regional: Operação ativa em 7 países da América Latina e EUA, com concentração principal no Brasil (BR: 40% do tráfego).",
-        "Multi-Moeda: Plataforma transaciona em BRL, USD, ARS, CLP e COP, exigindo governança analítica estrita nas agregações.",
-        "Saúde do Funil: 48,6% dos visitantes demonstram intenção de busca, mas 82,9% dos buscadores desistem antes da reserva.",
-        "Taxa de Cancelamento: 24,05% das reservas geradas são desfeitas antes ou durante o período de locação."
+    pillars = [
+        ("Escala Regional:", "Operacao ativa em 7 paises da America Latina e EUA, com concentracao principal no Brasil (BR: 40% do trafego total)."),
+        ("Multi-Moeda:", "Plataforma transaciona em BRL, USD, ARS, CLP e COP, exigindo governanca estrita de conversao cambial nas agregacoes analiticas."),
+        ("Saude do Funil:", "48,6% dos visitantes demonstram intencao clara de busca, porem 82,9% dos buscadores desistem antes de concluir a reserva."),
+        ("Taxa de Cancelamento:", "24,05% das reservas geradas sao desfeitas antes ou durante o periodo de locacao, impactando margens operacionais.")
     ]
 
-    for j, b in enumerate(bullets):
-        pdf.set_xy(22, 110 + j * 18)
-        pdf.set_font("Helvetica", "", 10)
-        pdf.set_text_color(55, 71, 79)
-        pdf.multi_cell(250, 6, f"-  {b}")
+    for j, (label, text) in enumerate(pillars):
+        y_pos = 87 + j * 26
+        # Amber square bullet
+        pdf.set_fill_color(*COLOR_AMBER)
+        pdf.rect(20, y_pos + 1.2, 2.5, 2.5, "F")
 
-    # -------------------------------------------------------------
+        pdf.set_xy(25, y_pos)
+        pdf.set_font("Helvetica", "B", 8.5)
+        pdf.set_text_color(*COLOR_NAVY)
+        pdf.cell(115, 4.5, label, new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+        pdf.set_xy(25, y_pos + 5)
+        pdf.set_font("Helvetica", "", 7.8)
+        pdf.set_text_color(*COLOR_TEXT_MUTED)
+        pdf.multi_cell(115, 4.0, text)
+
+    # Right Card: Governança de Dados & Engenharia Analítica
+    pdf.draw_content_card(151, 71, 131, 123, "Governanca de Dados & Engenharia Analitica", "Arquitetura tecnica desenvolvida no case (Desafios 1, 2 e 3)")
+
+    tech_pillars = [
+        ("Expurgo Ativo de Bots:", "Filtro booleano is_bot na camada staging que expurgou 3.597 sessoes roboticas (incluindo bot agressivo com 2.122 sessoes)."),
+        ("Modelagem Star Schema:", "Fatos incrementais e dimensoes conformadas em dbt-duckdb, garantindo linhagem limpa e join-keys surrogate."),
+        ("Testes Automatizados:", "Suite de 28 testes unitarios com pytest, cobrindo calculo de KPIs, isolamento de bots e consistencia de filtros."),
+        ("Alta Performance DuckDB:", "Processamento analitico in-memory sem cluster externo, viabilizando dashboards Streamlit com resposta < 200ms.")
+    ]
+
+    for j, (label, text) in enumerate(tech_pillars):
+        y_pos = 87 + j * 26
+        # Amber square bullet
+        pdf.set_fill_color(*COLOR_AMBER)
+        pdf.rect(156, y_pos + 1.2, 2.5, 2.5, "F")
+
+        pdf.set_xy(161, y_pos)
+        pdf.set_font("Helvetica", "B", 8.5)
+        pdf.set_text_color(*COLOR_NAVY)
+        pdf.cell(115, 4.5, label, new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+        pdf.set_xy(161, y_pos + 5)
+        pdf.set_font("Helvetica", "", 7.8)
+        pdf.set_text_color(*COLOR_TEXT_MUTED)
+        pdf.multi_cell(115, 4.0, text)
+
+    pdf.draw_footer()
+
+    # ==========================================================================
     # SLIDE 2: Diagnóstico do Funil de Conversão
-    # -------------------------------------------------------------
+    # ==========================================================================
     pdf.add_page()
-    pdf.draw_slide_header("Diagnóstico do Funil de Conversão", "Análise de Atrito entre Sessão, Busca e Reserva", 2)
+    pdf.draw_slide_header("Diagnostico do Funil de Conversao", "Analise de Atrito entre Sessao, Busca e Reserva Concluida", 2)
 
+    # Left Column: Funnel Stages & Takeaways (Width: 124mm)
+    # Stage Cards
     stages = [
-        ("1. Sessões (Tráfego)", "116.403 (100%)", "Base total de usuários não-bot"),
-        ("2. Buscas Realizadas", "56.574 (48,6%)", "Drop-off de 51,4% na entrada"),
-        ("3. Reservas Confirmadas", "9.673 (8,31%)", "Drop-off crítico de 82,9% na conversão final")
+        ("1. Sessoes (Trafego)", "116.403 (100%)", "Base total de usuarios humanos apos expurgo de bots"),
+        ("2. Buscas Realizadas", "56.574 (48,6%)", "Drop-off de 51,4% na entrada da experiencia"),
+        ("3. Reservas Confirmadas", "9.673 (8,31%)", "Drop-off critico de 82,9% na conversao final")
     ]
 
     for i, (title, val, desc) in enumerate(stages):
-        x = 20 + i * 88
-        y = 35
-        pdf.set_fill_color(227, 242, 253)
-        pdf.set_draw_color(144, 202, 249)
-        pdf.rect(x, y, 80, 42, "FD")
+        y_card = 28 + i * 23.5
+        pdf.set_fill_color(*COLOR_SURFACE)
+        pdf.set_draw_color(*COLOR_BORDER)
+        pdf.set_line_width(0.3)
+        pdf.rect(15, y_card, 122, 20.5, style="FD", round_corners=True, corner_radius=2.0)
 
-        pdf.set_xy(x + 4, y + 4)
-        pdf.set_font("Helvetica", "B", 11)
-        pdf.set_text_color(13, 71, 161)
-        pdf.cell(72, 6, title, ln=True)
+        # Left Amber Strip
+        pdf.set_fill_color(*COLOR_AMBER)
+        pdf.rect(15, y_card, 2.5, 20.5, "F", round_corners=True, corner_radius=1.0)
 
-        pdf.set_xy(x + 4, y + 13)
-        pdf.set_font("Helvetica", "B", 14)
-        pdf.set_text_color(33, 33, 33)
-        pdf.cell(72, 7, val, ln=True)
+        pdf.set_xy(20, y_card + 3)
+        pdf.set_font("Helvetica", "B", 8.5)
+        pdf.set_text_color(*COLOR_NAVY)
+        pdf.cell(60, 4, title, new_x=XPos.RIGHT, new_y=YPos.TOP)
 
-        pdf.set_xy(x + 4, y + 24)
-        pdf.set_font("Helvetica", "", 9)
-        pdf.set_text_color(69, 90, 100)
-        pdf.multi_cell(72, 5, desc)
+        pdf.set_xy(78, y_card + 2)
+        pdf.set_font("Helvetica", "B", 10.5)
+        pdf.set_text_color(*COLOR_TEXT_DARK)
+        pdf.cell(54, 5, val, align="R", new_x=XPos.RIGHT, new_y=YPos.TOP)
 
-    pdf.set_fill_color(255, 255, 255)
-    pdf.set_draw_color(176, 190, 197)
-    pdf.rect(15, 88, 267, 98, "D")
+        pdf.set_xy(20, y_card + 9)
+        pdf.set_font("Helvetica", "", 7.2)
+        pdf.set_text_color(*COLOR_TEXT_MUTED)
+        pdf.multi_cell(112, 3.8, desc)
 
-    pdf.set_xy(20, 94)
-    pdf.set_font("Helvetica", "B", 12)
-    pdf.set_text_color(38, 50, 56)
-    pdf.cell(200, 6, "Principais Achados e Comportamento por Dispositivo:", ln=True)
+    # Insight Box: Mobile vs. Desktop
+    pdf.draw_content_card(15, 102, 122, 92, "Comportamento Mobile vs. Desktop", "Dinamica de dispositivos no e-commerce de mobilidade")
 
-    findings = [
-        "Maior Ponto de Fuga: A etapa Busca -> Reserva é o maior gargalo operacional, com perda de 8 a cada 10 usuários com intenção declarada.",
-        "Mobile Supera Desktop em Conversão: Usuários mobile convertem a 14,20% vs. 13,80% no Desktop e 13,76% no Tablet.",
-        "Maturidade Mobile: Ao contrário do e-commerce tradicional onde desktop lidera, no aluguel de carros a conveniência mobile é dominante.",
-        "Ação Recomendada: Otimizar o checkout e simplificar a seleção de coberturas/seguros para reduzir abandono de busca."
+    device_findings = [
+        ("Maior Ponto de Fuga:", "A etapa Busca -> Reserva e o gargalo critico da plataforma, perdendo 8 de cada 10 usuarios que declaram intencao."),
+        ("Mobile Lidera Conversao:", "Usuarios mobile convertem a 14,20% vs. 13,80% no Desktop e 13,76% no Tablet, contrariando o e-commerce padrao."),
+        ("Maturidade de Canal:", "No aluguel de carros, a conveniencia e agilidade mobile superam a jornada tradicional de navegacao em desktop."),
+        ("Recomendacao Operacional:", "Otimizar o fluxo de checkout e simplificar a comparacao de seguros para reduzir o abandono pre-reserva.")
     ]
 
-    for j, f in enumerate(findings):
-        pdf.set_xy(22, 108 + j * 18)
-        pdf.set_font("Helvetica", "", 10)
-        pdf.set_text_color(55, 71, 79)
-        pdf.multi_cell(250, 6, f"-  {f}")
+    for j, (lbl, desc) in enumerate(device_findings):
+        y_pos = 117 + j * 19
+        pdf.set_fill_color(*COLOR_AMBER)
+        pdf.rect(20, y_pos + 1.2, 2.2, 2.2, "F")
 
-    # -------------------------------------------------------------
+        pdf.set_xy(25, y_pos)
+        pdf.set_font("Helvetica", "B", 8.0)
+        pdf.set_text_color(*COLOR_NAVY)
+        pdf.cell(106, 4, lbl, new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+        pdf.set_xy(25, y_pos + 4.5)
+        pdf.set_font("Helvetica", "", 7.2)
+        pdf.set_text_color(*COLOR_TEXT_MUTED)
+        pdf.multi_cell(106, 3.6, desc)
+
+    # Right Column: Embedded Chart (Funnel)
+    pdf.draw_chart_container(
+        142, 28, 140, 166,
+        "MOD 02",
+        "Funil Visual de Conversao (Sessao -> Busca -> Reserva)",
+        funnel_png
+    )
+
+    pdf.draw_footer()
+
+    # ==========================================================================
     # SLIDE 3: Sazonalidade e Concentração de Supply
-    # -------------------------------------------------------------
+    # ==========================================================================
     pdf.add_page()
-    pdf.draw_slide_header("Sazonalidade e Concentração de Supply", "Tendências de Faturamento e Liderança de Parceiros", 3)
+    pdf.draw_slide_header("Sazonalidade e Concentracao de Supply", "Tendencias de Faturamento e Lideranca de Parceiros Comerciais", 3)
 
-    pdf.set_fill_color(240, 244, 248)
-    pdf.set_draw_color(207, 216, 220)
-    pdf.rect(15, 34, 267, 60, "FD")
+    # Left Column (122mm)
+    # Top 5 Partners Card
+    pdf.draw_content_card(15, 28, 122, 80, "Top 5 Locadoras por Receita Bruta", "Ultimos 90 Dias de operacao (Data Corte: 31/03/2025)")
 
-    pdf.set_xy(20, 38)
-    pdf.set_font("Helvetica", "B", 12)
-    pdf.set_text_color(13, 71, 161)
-    pdf.cell(200, 6, "Top 5 Locadoras por Receita (Últimos 90 Dias - Data Corte: 31/03/2025):", ln=True)
-
-    p_lines = [
-        "1. Enterprise (PRT0007 / Bronze / CL): R$ 827.467,44 em 255 reservas (Ticket Médio: R$ 3.244,97)",
-        "2. Foco Rent a Car (PRT0016 / Gold / AR): R$ 733.729,01 em 250 reservas (Ticket Médio: R$ 2.934,92)",
-        "3. EconoCar (PRT0019 / Bronze / CO): R$ 720.184,07 em 277 reservas (Ticket Médio: R$ 2.599,94)",
-        "4. Sixt (PRT0014 / Bronze / US): R$ 714.882,14 em 239 reservas (Ticket Médio: R$ 2.991,14)",
-        "5. Flexways (PRT0017 / Gold / AR): R$ 680.440,88 em 273 reservas (Ticket Médio: R$ 2.492,46)"
+    top_partners = [
+        ("1. Enterprise (PRT0007 / CL):", "R$ 827.467,44 em 255 reservas (Ticket: R$ 3.244,97)"),
+        ("2. Foco Rent a Car (PRT0016 / AR):", "R$ 733.729,01 em 250 reservas (Ticket: R$ 2.934,92)"),
+        ("3. EconoCar (PRT0019 / CO):", "R$ 720.184,07 em 277 reservas (Ticket: R$ 2.599,94)"),
+        ("4. Sixt (PRT0014 / US):", "R$ 714.882,14 em 239 reservas (Ticket: R$ 2.991,14)"),
+        ("5. Flexways (PRT0017 / AR):", "R$ 680.440,88 em 273 reservas (Ticket: R$ 2.492,46)")
     ]
 
-    for j, p in enumerate(p_lines):
-        pdf.set_xy(24, 48 + j * 8)
-        pdf.set_font("Helvetica", "", 10)
-        pdf.set_text_color(38, 50, 56)
-        pdf.cell(240, 6, p, ln=True)
+    for j, (p_name, p_stats) in enumerate(top_partners):
+        y_pos = 42 + j * 12.5
+        pdf.set_fill_color(*COLOR_AMBER)
+        pdf.rect(20, y_pos + 1.2, 2.2, 2.2, "F")
 
-    pdf.set_fill_color(255, 255, 255)
-    pdf.set_draw_color(176, 190, 197)
-    pdf.rect(15, 102, 267, 85, "D")
+        pdf.set_xy(25, y_pos)
+        pdf.set_font("Helvetica", "B", 7.8)
+        pdf.set_text_color(*COLOR_NAVY)
+        pdf.cell(106, 4, p_name, new_x=XPos.RIGHT, new_y=YPos.TOP)
 
-    pdf.set_xy(20, 108)
-    pdf.set_font("Helvetica", "B", 12)
-    pdf.set_text_color(38, 50, 56)
-    pdf.cell(200, 6, "Dinâmica de Sazonalidade e Comissões:", ln=True)
+        pdf.set_xy(25, y_pos + 4.2)
+        pdf.set_font("Helvetica", "", 7.2)
+        pdf.set_text_color(*COLOR_TEXT_MUTED)
+        pdf.cell(106, 4, p_stats, new_x=XPos.RIGHT, new_y=YPos.TOP)
 
-    season_bullets = [
-        "Curva de Alta Temporada: Dezembro e Janeiro atingem o ápice de locações e GMV, impulsionados por turismo de lazer.",
-        "Segundo Pico em Março: Recuperação impulsionada por retomada corporativa e eventos regionais.",
-        "Equilíbrio de Tiers: Parceiros Bronze geram volume substancial com alto ticket médio, competindo diretamente com locadoras Gold.",
-        "Risco Cambial: Forte presença de parceiros internacionais em AR e CL exige política de hedging ou liquidação em USD/BRL."
+    # Seasonality Dynamics Card
+    pdf.draw_content_card(15, 112, 122, 82, "Dinamica de Sazonalidade e Riscos de Supply", "Padroes temporais e concentracao de parceiros")
+
+    season_points = [
+        ("Pico de Fim de Ano:", "Dezembro e Janeiro concentram o apice de locacoes de lazer, gerando maxima utilizacao de frota."),
+        ("Recuperacao em Marco:", "Segundo pico de receita ativado por retomada corporativa e grandes eventos na America Latina."),
+        ("Competicao de Tiers:", "Locadoras Bronze atingem volume e ticket medio equivalentes a locadoras Gold em mercados chave."),
+        ("Governanca Cambial:", "Forte presenca em AR e CL exige atencao a dispersao cambial e politicas de liquidacao multimonetaria.")
     ]
 
-    for j, sb in enumerate(season_bullets):
-        pdf.set_xy(22, 120 + j * 16)
-        pdf.set_font("Helvetica", "", 10)
-        pdf.set_text_color(55, 71, 79)
-        pdf.multi_cell(250, 6, f"-  {sb}")
+    for j, (sp_title, sp_desc) in enumerate(season_points):
+        y_pos = 125 + j * 16.5
+        pdf.set_fill_color(*COLOR_AMBER)
+        pdf.rect(20, y_pos + 1.2, 2.2, 2.2, "F")
 
-    # -------------------------------------------------------------
-    # SLIDE 4: Gestão de Risco Operacional e Cancelamentos
-    # -------------------------------------------------------------
-    pdf.add_page()
-    pdf.draw_slide_header("Auditoria de Risco e Cancelamentos", "Identificação Estatística de Outliers e Anomalias de Timing", 4)
+        pdf.set_xy(25, y_pos)
+        pdf.set_font("Helvetica", "B", 7.8)
+        pdf.set_text_color(*COLOR_NAVY)
+        pdf.cell(106, 4, sp_title, new_x=XPos.RIGHT, new_y=YPos.TOP)
 
-    # Box Outlier
-    pdf.set_fill_color(255, 235, 238)
-    pdf.set_draw_color(239, 154, 154)
-    pdf.rect(15, 34, 267, 50, "FD")
+        pdf.set_xy(25, y_pos + 4.2)
+        pdf.set_font("Helvetica", "", 7.2)
+        pdf.set_text_color(*COLOR_TEXT_MUTED)
+        pdf.multi_cell(106, 3.6, sp_desc)
 
-    pdf.set_xy(20, 38)
-    pdf.set_font("Helvetica", "B", 12)
-    pdf.set_text_color(198, 40, 40)
-    pdf.cell(200, 6, "ALERTA ESTATISTICO: Outlier Critico de Cancelamento (> 2 Sigma)", ln=True)
-
-    pdf.set_xy(20, 48)
-    pdf.set_font("Helvetica", "", 10)
-    pdf.set_text_color(38, 50, 56)
-    pdf.multi_cell(250, 5, 
-        "A locadora Hertz (PRT0004) registrou taxa de cancelamento de 27,02%, distanciando-se em 2,03 desvios-padrão (Z-Score = 2,03) "
-        "da média do mercado (24,05% com desvio de 1,46%). O parceiro opera sem tier comercial classificado e gerou 241 cancelamentos "
-        "para 892 reservas, sinalizando grave descompasso operacional entre anúncio e disponibilidade física de frota."
+    # Right Column: Embedded Chart (Temporal Series)
+    pdf.draw_chart_container(
+        142, 28, 140, 166,
+        "MOD 01",
+        "Evolucao Mensal de Reservas e Receita Bruta (GMV)",
+        temporal_png
     )
 
-    pdf.set_fill_color(255, 255, 255)
-    pdf.set_draw_color(176, 190, 197)
-    pdf.rect(15, 92, 267, 95, "D")
+    pdf.draw_footer()
 
-    pdf.set_xy(20, 98)
-    pdf.set_font("Helvetica", "B", 12)
-    pdf.set_text_color(38, 50, 56)
-    pdf.cell(200, 6, "Principais Vetores de Cancelamento e Riscos de Reembolso:", ln=True)
+    # ==========================================================================
+    # SLIDE 4: Auditoria de Risco Operacional e Cancelamentos
+    # ==========================================================================
+    pdf.add_page()
+    pdf.draw_slide_header("Auditoria de Risco e Cancelamentos", "Deteccao Estatistica de Outliers e Anomalias de Timing", 4)
 
-    risk_bullets = [
-        "Iniciador do Cancelamento: Clientes respondem por 58% dos cancelamentos; 22% iniciados diretamente por parceiros por falta de frota.",
-        "Cancelamentos Tardios (Passivo de Risco): 87 eventos ocorreram após a data de retirada (days_before_pickup < 0), com passivo de reembolso gerado.",
-        "Motivos Recorrentes: Desistência voluntária, cancelamentos de voos e queixa de preço compõem 68% do total.",
-        "Ação Imediata: Revisão de contrato com a Hertz e trava automática de anúncios com confirmação não instantânea."
+    # Left Column (122mm)
+    # Alert Card Outlier
+    pdf.set_fill_color(*COLOR_DANGER_BG)
+    pdf.set_draw_color(*COLOR_DANGER_BORDER)
+    pdf.set_line_width(0.4)
+    pdf.rect(15, 28, 122, 60, style="FD", round_corners=True, corner_radius=2.5)
+
+    # Crimson left strip
+    pdf.set_fill_color(*COLOR_DANGER)
+    pdf.rect(15, 28, 3.0, 60, "F", round_corners=True, corner_radius=1.0)
+
+    pdf.set_xy(22, 32)
+    pdf.set_font("Helvetica", "B", 8.5)
+    pdf.set_text_color(185, 28, 28)
+    pdf.cell(110, 4.5, "ALERTA ESTATISTICO: Outlier Critico (> 2 Sigma)", new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+    alert_desc = (
+        "A locadora Hertz (PRT0004) registrou taxa de cancelamento de 27,02%, distanciando-se em 2,03 "
+        "desvios-padrao (Z-Score = 2,03) da media do mercado (24,05%). O parceiro opera sem tier comercial "
+        "classificado e gerou 241 cancelamentos para 892 reservas, sinalizando grave descompasso operacional "
+        "entre anuncio online e disponibilidade fisica de frota no balcao."
+    )
+    pdf.set_xy(22, 39)
+    pdf.set_font("Helvetica", "", 7.5)
+    pdf.set_text_color(51, 65, 85)
+    pdf.multi_cell(110, 4.2, alert_desc)
+
+    # Cancellation Drivers Card
+    pdf.draw_content_card(15, 92, 122, 102, "Vetores de Cancelamento e Riscos de Reembolso", "Decomposicao de causadores e passivos de timing")
+
+    cancel_drivers = [
+        ("Iniciador do Cancelamento:", "Clientes respondem por 58% das quebras; parceiros por 22% (majoritariamente falta de veiculo)."),
+        ("Cancelamentos Tardios:", "87 eventos ocorreram apos a data prevista de retirada (days_before_pickup < 0), gerando passivo de reembolso."),
+        ("Motivos Mais Frequentes:", "Desistencia voluntaria, cancelamentos de voos e insatisfacao com preco concentram 68% dos registros."),
+        ("Intervencao Imediata:", "Notificacao contratual da parceira Hertz e trava automatica em veiculos com confirmacao nao garantida.")
     ]
 
-    for j, rb in enumerate(risk_bullets):
-        pdf.set_xy(22, 112 + j * 18)
-        pdf.set_font("Helvetica", "", 10)
-        pdf.set_text_color(55, 71, 79)
-        pdf.multi_cell(250, 6, f"-  {rb}")
+    for j, (cd_title, cd_desc) in enumerate(cancel_drivers):
+        y_pos = 107 + j * 21
+        pdf.set_fill_color(*COLOR_AMBER)
+        pdf.rect(20, y_pos + 1.2, 2.2, 2.2, "F")
 
-    # -------------------------------------------------------------
+        pdf.set_xy(25, y_pos)
+        pdf.set_font("Helvetica", "B", 7.8)
+        pdf.set_text_color(*COLOR_NAVY)
+        pdf.cell(106, 4, cd_title, new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+        pdf.set_xy(25, y_pos + 4.5)
+        pdf.set_font("Helvetica", "", 7.2)
+        pdf.set_text_color(*COLOR_TEXT_MUTED)
+        pdf.multi_cell(106, 3.8, cd_desc)
+
+    # Right Column: Embedded Chart (Cancellation Treemap)
+    pdf.draw_chart_container(
+        142, 28, 140, 166,
+        "MOD 03",
+        "Motivos de Cancelamento por Iniciador (Treemap)",
+        treemap_png
+    )
+
+    pdf.draw_footer()
+
+    # ==========================================================================
     # SLIDE 5: Insight Contraintuitivo e Recomendações
-    # -------------------------------------------------------------
+    # ==========================================================================
     pdf.add_page()
-    pdf.draw_slide_header("Insight Contraintuitivo e Recomendações Estratégicas", "Decisões de Engenharia e Negócios Orientadas por Dados", 5)
+    pdf.draw_slide_header("Insight Contraintuitivo e Recomendacoes", "Decisoes Estrategicas de Produto e Negocio Orientadas por Dados", 5)
 
-    # Insight Box
-    pdf.set_fill_color(254, 243, 199)
-    pdf.set_draw_color(251, 191, 36)
-    pdf.rect(15, 34, 267, 52, "FD")
+    # Left Column (122mm)
+    # Insight Callout Card (Amber Accent)
+    pdf.set_fill_color(*COLOR_WARNING_BG)
+    pdf.set_draw_color(*COLOR_WARNING_BORDER)
+    pdf.set_line_width(0.4)
+    pdf.rect(15, 28, 122, 60, style="FD", round_corners=True, corner_radius=2.5)
 
-    pdf.set_xy(20, 38)
-    pdf.set_font("Helvetica", "B", 12)
+    # Amber left strip
+    pdf.set_fill_color(*COLOR_AMBER)
+    pdf.rect(15, 28, 3.0, 60, "F", round_corners=True, corner_radius=1.0)
+
+    pdf.set_xy(22, 32)
+    pdf.set_font("Helvetica", "B", 8.5)
     pdf.set_text_color(180, 83, 9)
-    pdf.cell(200, 6, "INSIGHT CONTRAINTUITIVO: O Mito da Antecedência de Reserva", ln=True)
+    pdf.cell(110, 4.5, "INSIGHT CONTRAINTUITIVO: O Mito da Antecedencia", new_x=XPos.RIGHT, new_y=YPos.TOP)
 
-    pdf.set_xy(20, 48)
-    pdf.set_font("Helvetica", "", 10)
-    pdf.set_text_color(38, 50, 56)
-    pdf.multi_cell(250, 5, 
-        "Hipotetizava-se que reservas com semanas de antecedência teriam maior churn por perda de interesse. "
-        "A evidência empírica prova o inverso: reservas de última hora (< 7 dias de antecedência) sofrem o MAIOR cancelamento da plataforma (25,56%), "
-        "contra 23,79% em reservas com 7 a 30 dias de lead time. A pressa do usuário gera erros cadastrais e as locadoras rejeitam reservas imediatas "
-        "por escassez de frota no balcão ('parceiro_sem_veiculo'), gerando quebra no momento mais crítico."
+    insight_desc = (
+        "Hipotetizava-se que reservas com muita antecedencia cancelariam mais por esquecimento do cliente. "
+        "A evidencia analitica comprova o inverso: reservas de ultima hora (< 7 dias de antecedencia) sofrem o "
+        "MAIOR cancelamento da plataforma (25,56%), contra 23,79% em reservas com 7 a 30 dias de lead time. "
+        "A pressa do usuario gera erros de cadastro e as locadoras rejeitam reservas imediatas por escassez "
+        "de frota no balcao ('parceiro_sem_veiculo')."
     )
+    pdf.set_xy(22, 39)
+    pdf.set_font("Helvetica", "", 7.5)
+    pdf.set_text_color(51, 65, 85)
+    pdf.multi_cell(110, 4.0, insight_desc)
 
-    pdf.set_fill_color(255, 255, 255)
-    pdf.set_draw_color(176, 190, 197)
-    pdf.rect(15, 94, 267, 93, "D")
+    # Action Plan Card
+    pdf.draw_content_card(15, 92, 122, 102, "Plano de Acao Estrategico (3 Prioridades)", "Medidas executivas recomendadas a Diretoria")
 
-    pdf.set_xy(20, 100)
-    pdf.set_font("Helvetica", "B", 12)
-    pdf.set_text_color(38, 50, 56)
-    pdf.cell(200, 6, "Plano de Ação Estratégico (3 Recomendações Prioritárias):", ln=True)
-
-    recs = [
-        "1. Garantia de Frota Last-Minute: Instituir protocolo de 'Confirmação Instantânea Obrigatória' para locações com retirada em até 7 dias, aplicando penalidade financeira a parceiros que cancelarem por falta de veículo.",
-        "2. Intervenção Operacional e Renegociação com Hertz (PRT0004): Notificar a parceira com auditoria dos dados de outlier (27,02% churn), atrelando comissões a metas de confirmação efetiva.",
-        "3. Sistema Ativo de Bloqueio de Scrapers (Mobile Bot Shield): Implementar barreira no backend para requisições que excedam 50 buscas em 5 minutos (caso detectado na Q4), blindando a API e evitando distorções analíticas."
+    actions = [
+        ("1. Garantia Last-Minute:", "Instituir protocolo de 'Confirmacao Instantanea Obrigatoria' para locacoes em ate 7 dias, penalizando recusas por falta de veiculo."),
+        ("2. Intervencao Comercial Hertz:", "Notificar a locadora com auditoria dos dados de outlier (>2 Sigma), atrelando o nivel de comissoes a metas de entrega efetiva."),
+        ("3. Mobile Bot Shield:", "Implementar rate-limiting no backend para bloquear sessoes com mais de 50 buscas em 5 minutos, protegendo a integridade analitica.")
     ]
 
-    for j, r in enumerate(recs):
-        pdf.set_xy(22, 114 + j * 24)
-        pdf.set_font("Helvetica", "", 10)
-        pdf.set_text_color(55, 71, 79)
-        pdf.multi_cell(250, 6, r)
+    for j, (act_title, act_desc) in enumerate(actions):
+        y_pos = 107 + j * 26
+        pdf.set_fill_color(*COLOR_AMBER)
+        pdf.rect(20, y_pos + 1.2, 2.2, 2.2, "F")
 
+        pdf.set_xy(25, y_pos)
+        pdf.set_font("Helvetica", "B", 8.0)
+        pdf.set_text_color(*COLOR_NAVY)
+        pdf.cell(106, 4, act_title, new_x=XPos.RIGHT, new_y=YPos.TOP)
+
+        pdf.set_xy(25, y_pos + 4.5)
+        pdf.set_font("Helvetica", "", 7.2)
+        pdf.set_text_color(*COLOR_TEXT_MUTED)
+        pdf.multi_cell(106, 3.8, act_desc)
+
+    # Right Column: Embedded Chart (Cancellation Histogram)
+    pdf.draw_chart_container(
+        142, 28, 140, 166,
+        "MOD 04",
+        "Distribuicao de Antecedencia e Cancelamento Tardio",
+        hist_png
+    )
+
+    pdf.draw_footer()
+
+    # Save
     os.makedirs("dashboard/presentation", exist_ok=True)
     out_pdf = "dashboard/presentation/slides.pdf"
     pdf.output(out_pdf)
-    print(f"Executive presentation generated at {out_pdf}")
+    print(f"Executive presentation generated successfully at: {out_pdf}")
 
 
 if __name__ == "__main__":
