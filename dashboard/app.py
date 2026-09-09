@@ -27,12 +27,17 @@ from dashboard.charts.partner_performance import create_partner_scatter
 from dashboard.charts.cohort_heatmap import create_cohort_chart
 from dashboard.charts.geo_distribution import create_geo_chart
 
+from dashboard.charts.theme import CUSTOM_CSS
+
 st.set_page_config(
     page_title="Rentcars — Analytics Dashboard",
     page_icon="🚗",
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+# Inject Rentcars brand CSS
+st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 
 @st.cache_resource
@@ -46,6 +51,8 @@ con = init_db_connection()
 st.title("🚗 Rentcars — Painel Executivo de Analytics")
 st.caption("Visão Consolidada de Aquisição, Faturamento e Parcerias Comerciais | Período: 01/10/2024 a 31/03/2025")
 
+import datetime
+
 # Sidebar Filters
 with st.sidebar:
     st.header("🔍 Filtros Globais")
@@ -58,21 +65,82 @@ with st.sidebar:
     
     device_options = ["desktop", "mobile", "tablet"]
     selected_devices = st.multiselect("Dispositivo de Acesso", device_options, default=device_options)
+
+    min_date = datetime.date(2024, 10, 1)
+    max_date = datetime.date(2025, 3, 31)
+    date_selection = st.date_input(
+        "Período de Análise",
+        value=(min_date, max_date),
+        min_value=min_date,
+        max_value=max_date,
+    )
+    if isinstance(date_selection, (list, tuple)) and len(date_selection) == 2:
+        selected_date_range = date_selection
+    else:
+        selected_date_range = (min_date, max_date)
     
     st.markdown("---")
     st.markdown("📊 **Arquitetura de Dados:**")
     st.markdown("- **Motor:** DuckDB (In-Process)")
     st.markdown("- **Modelagem:** dbt Star Schema (Core)")
     st.markdown("- **Qualidade:** Expurgo ativo de crawlers")
+    st.markdown("- **Câmbio:** Taxas estáticas para consolidação em BRL")
 
-# Load Data
-kpis = load_kpi_summary(con, currency=selected_currency)
-df_temporal = load_temporal_data(con, currency=selected_currency)
-df_funnel = load_funnel_data(con, countries=selected_countries, devices=selected_devices)
-df_cancel = load_cancellation_data(con)
-df_partners = load_partner_performance(con)
-df_cohort = load_cohort_data(con)
-df_geo = load_geo_data(con)
+# Load Data reacting to all sidebar filters
+kpis = load_kpi_summary(
+    con,
+    currency=selected_currency,
+    countries=selected_countries,
+    devices=selected_devices,
+    date_range=selected_date_range,
+)
+df_temporal = load_temporal_data(
+    con,
+    currency=selected_currency,
+    countries=selected_countries,
+    devices=selected_devices,
+    date_range=selected_date_range,
+)
+df_funnel = load_funnel_data(
+    con,
+    currency=selected_currency,
+    countries=selected_countries,
+    devices=selected_devices,
+    date_range=selected_date_range,
+)
+df_cancel = load_cancellation_data(
+    con,
+    currency=selected_currency,
+    countries=selected_countries,
+    devices=selected_devices,
+    date_range=selected_date_range,
+)
+df_partners = load_partner_performance(
+    con,
+    currency=selected_currency,
+    countries=selected_countries,
+    devices=selected_devices,
+    date_range=selected_date_range,
+)
+df_cohort = load_cohort_data(
+    con,
+    currency=selected_currency,
+    countries=selected_countries,
+    devices=selected_devices,
+    date_range=selected_date_range,
+)
+df_geo = load_geo_data(
+    con,
+    currency=selected_currency,
+    countries=selected_countries,
+    devices=selected_devices,
+    date_range=selected_date_range,
+)
+
+# Empty state guard
+if kpis["total_bookings"] == 0 and kpis["total_sessions"] == 0:
+    st.warning("⚠️ Não há dados disponíveis para os filtros selecionados. Por favor ajuste os parâmetros.")
+    st.stop()
 
 # Top KPI Metric Cards
 kpi_col1, kpi_col2, kpi_col3, kpi_col4, kpi_col5 = st.columns(5)
@@ -80,7 +148,7 @@ kpi_col1, kpi_col2, kpi_col3, kpi_col4, kpi_col5 = st.columns(5)
 with kpi_col1:
     st.metric("Total de Reservas", f"{kpis['total_bookings']:,}")
 with kpi_col2:
-    prefix = f"{selected_currency} " if selected_currency != "Todas" else "R$ (Agreg.) "
+    prefix = f"{selected_currency} " if selected_currency != "Todas" else "R$ (Consolidado) "
     st.metric("Faturamento Bruto (GMV)", f"{prefix}{kpis['total_gmv']:,.2f}")
 with kpi_col3:
     st.metric("Ticket Médio", f"{prefix}{kpis['avg_ticket']:,.2f}")
@@ -95,7 +163,7 @@ st.markdown("---")
 row1_col1, row1_col2 = st.columns(2)
 
 with row1_col1:
-    fig_temporal = create_temporal_chart(df_temporal)
+    fig_temporal = create_temporal_chart(df_temporal, currency=selected_currency)
     st.plotly_chart(fig_temporal, use_container_width=True)
 
 with row1_col2:

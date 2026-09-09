@@ -166,7 +166,7 @@ O projeto foi construído para ser 100% reproduzível de forma isolada, sem exig
 
 1. **Clonar o Repositório:**
    ```bash
-   git clone <url-do-repositorio>
+   git clone https://github.com/fblvr/rentcars-ae-case.git
    cd rentcars-ae-case
    ```
 
@@ -270,7 +270,7 @@ Para validar a integridade da camada de carga de dados (`data_loader.py`) e rend
 ```bash
 make pytest
 ```
-> Executa 15 testes unitários via `pytest`, cobrindo limites numéricos de KPIs, invariantes de funil, tratamento de dataframes vazios e tolerância a falhas.
+> Executa 18 testes unitários via `pytest`, cobrindo limites numéricos de KPIs, conversão multimoeda para BRL, propagação de filtros cruzados (país, device, data), invariantes de funil, tratamento de dataframes vazios e tolerância a falhas.
 
 ---
 
@@ -353,8 +353,15 @@ rentcars-ae-case/
 
 Seguindo os princípios de transparência e senioridade em Engenharia de Analytics, documentam-se as limitações atuais do ecossistema e o roadmap de evolução técnica:
 
-### 4.1 Gestão de Multi-Moeda (Ausência de Tabela FX)
-- **Limitação Atual:** O marketplace transaciona em 5 moedas distintas (`BRL`, `USD`, `ARS`, `CLP`, `COP`). No pipeline atual, os valores monetários (`total_amount`, `refund_amount`, `daily_rate`) são mantidos em moeda nominal local com segregação obrigatória por código de moeda (`currency`), impedindo somas transnacionais equivocadas.
+### 4.1 Gestão de Multi-Moeda e Conversão Cambial
+- **Tratamento no Pipeline dbt (Core):** Os valores monetários (`total_amount`, `refund_amount`, `daily_rate`) são mantidos em suas moedas nominais de origem (`BRL`, `USD`, `ARS`, `CLP`, `COP`), garantindo integridade transacional sem distorções contábeis.
+- **Tratamento no Dashboard (Data App):** Para evitar a "armadilha do GMV" (somar nominalmente pesos argentinos e dólares), implementou-se uma camada de conversão estática para a moeda base (BRL) baseada nas cotações médias de fechamento do período:
+  - `BRL`: 1.00
+  - `USD`: 5.73
+  - `ARS`: 0.0053
+  - `CLP`: 0.0060
+  - `COP`: 0.0013
+  Quando a opção "Todas" é selecionada, os indicadores de faturamento (GMV, Ticket Médio e Séries Temporais) consolidam automaticamente em BRL com o prefixo `"R$ (Consolidado)"`. Ao selecionar uma moeda isolada, o dashboard apresenta valores nominais nativos.
 - **Melhoria Futura:** Ingestão de uma tabela de taxas de câmbio históricas diárias (via API do Banco Central / Open Exchange Rates) criando métricas normalizadas em BRL e USD (`total_amount_usd`, `total_amount_brl`) na `fct_bookings`.
 
 ### 4.2 Expurgo de Bots: Fato vs. Camada de Apresentação

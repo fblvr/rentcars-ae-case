@@ -105,3 +105,52 @@ def test_load_geo_data(con):
     assert not df.empty
     expected_cols = {"country", "total_sessions", "total_bookings", "conversion_rate"}
     assert expected_cols.issubset(set(df.columns))
+
+
+def test_kpi_currency_conversion(con):
+    """Validate that 'Todas' applies BRL exchange rate conversion and single currency uses nominal."""
+    kpi_all = load_kpi_summary(con, currency="Todas")
+    kpi_usd = load_kpi_summary(con, currency="USD")
+    kpi_brl = load_kpi_summary(con, currency="BRL")
+
+    assert kpi_all["currency_label"] == "R$ (Consolidado)"
+    assert kpi_usd["currency_label"] == "USD"
+    assert kpi_brl["currency_label"] == "BRL"
+
+    # Converted all GMV must be higher than single BRL GMV
+    assert kpi_all["total_gmv"] > kpi_brl["total_gmv"]
+    # Total bookings for 'Todas' should equal sum or exceed single currency
+    assert kpi_all["total_bookings"] > kpi_usd["total_bookings"]
+
+
+def test_cross_filtering_propagation(con):
+    """Validate that country, device, and date_range filters propagate across data loaders."""
+    kpi_full = load_kpi_summary(con)
+    kpi_filtered = load_kpi_summary(
+        con,
+        countries=["BR"],
+        devices=["mobile"],
+        date_range=("2024-11-01", "2024-12-31")
+    )
+
+    # Filtered volume must be strictly smaller than full volume
+    assert 0 < kpi_filtered["total_bookings"] < kpi_full["total_bookings"]
+    assert 0 < kpi_filtered["total_sessions"] < kpi_full["total_sessions"]
+
+    # Funnel reacts to date_range and country
+    df_funnel = load_funnel_data(con, countries=["BR"], date_range=("2024-11-01", "2024-12-31"))
+    assert not df_funnel.empty
+    assert (df_funnel["country"] == "BR").all()
+
+    # Temporal reacts to country filter
+    df_temp = load_temporal_data(con, countries=["US"])
+    assert not df_temp.empty
+
+
+def test_empty_list_filters_treated_as_all(con):
+    """Validate that passing empty list [] for countries/devices is treated as 'all' (not none)."""
+    kpi_default = load_kpi_summary(con)
+    kpi_empty_list = load_kpi_summary(con, countries=[], devices=[])
+
+    assert kpi_default["total_bookings"] == kpi_empty_list["total_bookings"]
+    assert kpi_default["total_sessions"] == kpi_empty_list["total_sessions"]
