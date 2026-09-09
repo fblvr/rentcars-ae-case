@@ -5,6 +5,12 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 
+try:
+    from dashboard.charts.theme import PRIMARY_DARK, ACCENT_AMBER, ACCENT_AMBER_DARK
+except ImportError:
+    from theme import PRIMARY_DARK, ACCENT_AMBER, ACCENT_AMBER_DARK
+
+
 def create_temporal_chart(df: pd.DataFrame, currency: str = "Todas") -> go.Figure:
     """Create a dual-axis chart showing monthly booking volume and total revenue."""
     if df.empty:
@@ -26,8 +32,8 @@ def create_temporal_chart(df: pd.DataFrame, currency: str = "Todas") -> go.Figur
             x=agg_df["month"],
             y=agg_df["booking_count"],
             name="Reservas Concluídas",
-            marker_color="#2E7D32",
-            opacity=0.75,
+            marker_color=ACCENT_AMBER,
+            opacity=0.85,
             hovertemplate="Mês: %{x}<br>Reservas: %{y:,}<extra></extra>"
         ),
         secondary_y=False
@@ -40,8 +46,8 @@ def create_temporal_chart(df: pd.DataFrame, currency: str = "Todas") -> go.Figur
             y=agg_df["total_revenue"],
             name="Receita Bruta (GMV)",
             mode="lines+markers",
-            line=dict(color="#1976D2", width=3),
-            marker=dict(size=8, color="#0D47A1"),
+            line=dict(color=PRIMARY_DARK, width=3),
+            marker=dict(size=8, color=ACCENT_AMBER_DARK),
             hovertemplate="Mês: %{x}<br>Receita: %{y:,.2f}<extra></extra>"
         ),
         secondary_y=True

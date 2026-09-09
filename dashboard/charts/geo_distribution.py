@@ -5,6 +5,12 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 
+try:
+    from dashboard.charts.theme import PRIMARY_DARK, ACCENT_AMBER
+except ImportError:
+    from theme import PRIMARY_DARK, ACCENT_AMBER
+
+
 def create_geo_chart(df: pd.DataFrame) -> go.Figure:
     """Create a side-by-side horizontal bar chart comparing volume and conversion by country."""
     if df.empty:
@@ -29,7 +35,7 @@ def create_geo_chart(df: pd.DataFrame) -> go.Figure:
             x=sorted_df["total_sessions"],
             orientation="h",
             name="Sessões",
-            marker_color="#37474F",
+            marker_color=PRIMARY_DARK,
             text=sorted_df["total_sessions"].apply(lambda v: f"{v:,}"),
             textposition="auto",
             hovertemplate="País: %{y}<br>Sessões: %{x:,}<extra></extra>"
@@ -44,7 +50,7 @@ def create_geo_chart(df: pd.DataFrame) -> go.Figure:
             x=sorted_df["conversion_rate"],
             orientation="h",
             name="Taxa de Conversão",
-            marker_color="#00897B",
+            marker_color=ACCENT_AMBER,
             text=sorted_df["conversion_rate"].apply(lambda v: f"{v:.2f}%"),
             textposition="auto",
             hovertemplate="País: %{y}<br>Conversão: %{x:.2f}%<extra></extra>"

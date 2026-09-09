@@ -4,6 +4,12 @@ import pandas as pd
 import plotly.graph_objects as go
 
 
+try:
+    from dashboard.charts.theme import PRIMARY_DARK, PRIMARY_100, ACCENT_AMBER, NEUTRAL_BORDER
+except ImportError:
+    from theme import PRIMARY_DARK, PRIMARY_100, ACCENT_AMBER, NEUTRAL_BORDER
+
+
 def create_funnel_chart(df: pd.DataFrame) -> go.Figure:
     """Create a funnel chart from aggregated funnel data."""
     if df.empty:
@@ -25,9 +31,9 @@ def create_funnel_chart(df: pd.DataFrame) -> go.Figure:
             textinfo="value+percent initial+percent previous",
             textposition="inside",
             marker=dict(
-                color=["#00897B", "#039BE5", "#3949AB"]
+                color=[PRIMARY_DARK, PRIMARY_100, ACCENT_AMBER]
             ),
-            connector=dict(line=dict(color="#B0BEC5", width=1))
+            connector=dict(line=dict(color=NEUTRAL_BORDER, width=1))
         )
     )
 

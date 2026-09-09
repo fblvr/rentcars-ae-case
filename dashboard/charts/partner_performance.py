@@ -5,6 +5,16 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 
+try:
+    from dashboard.charts.theme import (
+        PRIMARY_100, ACCENT_AMBER, ACCENT_AMBER_DARK, NEUTRAL_MUTED, DANGER
+    )
+except ImportError:
+    from theme import (
+        PRIMARY_100, ACCENT_AMBER, ACCENT_AMBER_DARK, NEUTRAL_MUTED, DANGER
+    )
+
+
 def create_partner_scatter(df: pd.DataFrame) -> go.Figure:
     """Create a scatter plot of total bookings vs cancellation rate with 2-sigma threshold."""
     if df.empty:
@@ -33,10 +43,10 @@ def create_partner_scatter(df: pd.DataFrame) -> go.Figure:
             "total_bookings": True
         },
         color_discrete_map={
-            "gold": "#FBC02D",
-            "silver": "#78909C",
-            "bronze": "#8D6E63",
-            "unranked": "#BDBDBD"
+            "gold": ACCENT_AMBER,
+            "silver": PRIMARY_100,
+            "bronze": ACCENT_AMBER_DARK,
+            "unranked": NEUTRAL_MUTED
         },
         title="<b>Performance das Locadoras: Volume x Taxa de Cancelamento</b>"
     )
@@ -45,7 +55,7 @@ def create_partner_scatter(df: pd.DataFrame) -> go.Figure:
     fig.add_hline(
         y=threshold,
         line_dash="dash",
-        line_color="#C62828",
+        line_color=DANGER,
         annotation_text=f"Limite de Outlier (+2σ: {threshold:.2f}%)",
         annotation_position="top right"
     )

@@ -5,6 +5,12 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 
+try:
+    from dashboard.charts.theme import PRIMARY_DARK, ACCENT_AMBER, ACCENT_AMBER_DARK
+except ImportError:
+    from theme import PRIMARY_DARK, ACCENT_AMBER, ACCENT_AMBER_DARK
+
+
 def create_cohort_chart(df: pd.DataFrame) -> go.Figure:
     """Create a dual-axis cohort analysis chart showing LTV per user and conversion rate."""
     if df.empty:
@@ -20,7 +26,7 @@ def create_cohort_chart(df: pd.DataFrame) -> go.Figure:
             x=df["cohort_month"],
             y=df["ltv_per_user"],
             name="LTV Médio por Usuário (R$)",
-            marker_color="#1565C0",
+            marker_color=PRIMARY_DARK,
             hovertemplate="Coorte: %{x}<br>LTV Médio: R$ %{y:,.2f}<extra></extra>"
         ),
         secondary_y=False
@@ -35,8 +41,8 @@ def create_cohort_chart(df: pd.DataFrame) -> go.Figure:
             mode="lines+markers+text",
             text=[f"{v:.1f}%" for v in df["pct_converted"]],
             textposition="top center",
-            line=dict(color="#FF6F00", width=3),
-            marker=dict(size=9, color="#E65100"),
+            line=dict(color=ACCENT_AMBER, width=3),
+            marker=dict(size=9, color=ACCENT_AMBER_DARK),
             hovertemplate="Coorte: %{x}<br>Conversão: %{y:.2f}%<extra></extra>"
         ),
         secondary_y=True
