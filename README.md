@@ -49,7 +49,7 @@ O pipeline implementa uma arquitetura em camadas garantindo isolamento entre ing
 │               ANALYTICS CONSUMPTION (BI / SQL)         │   │   GOVERNANÇA & CONTRATOS  │
 │  • Queries Analíticas Avançadas (sql/q1..q5)           │   │   • governance.md         │
 │  • Dashboard Executivo Interativo (dashboard/app.py)   │   │   • data_contract.yaml    │
-│  • Export PDF Consolidado e Apresentação Executiva    │   │   • 88 Testes dbt (CI)    │
+│  • Export PDF Consolidado e Apresentação Executiva    │   │   • 102 Testes dbt (CI)   │
 └────────────────────────────────────────────────────────┘   └───────────────────────────┘
 ```
 
@@ -214,7 +214,7 @@ O arquivo `dbt/profiles.yml` está pré-configurado no próprio repositório par
    ```bash
    make dbt-build
    ```
-   > Este comando executa todas as views de staging, modelos intermediários, tabelas dimensionais/fatos e roda os 88 testes de schema, integridade e regras de negócio.
+   > Este comando executa todas as views de staging, modelos intermediários, tabelas dimensionais/fatos e roda os 102 testes de schema, integridade e regras de negócio.
 
 4. **Executar Apenas a Suíte de Testes do dbt:**
    ```bash
@@ -344,7 +344,7 @@ rentcars-ae-case/
 └── docs/                                ← Especificações de engenharia e evidências de auditoria
     ├── sdd/                             ← Software Design Documents (Staging, Marts, Queries, Dashboard, Governance)
     ├── tdd/                             ← Test Driven Development plans
-    └── evidence/                        ← Logs oficiais de execução de testes (dbt test log com 88 testes)
+    └── evidence/                        ← Logs oficiais de execução de testes (dbt test log com 102 testes)
 ```
 
 ---
@@ -371,11 +371,15 @@ Seguindo os princípios de transparência e senioridade em Engenharia de Analyti
 
 ### 4.3 Histórico de Parceiros (SCD Tipo 1 vs. Tipo 2)
 - **Limitação Atual:** A dimensão `dim_partners` opera como Slowly Changing Dimension Tipo 1 (sobrescreve o estado mais recente de `tier`, `commission_rate` e `status`). Se uma locadora migrou de Silver para Gold em janeiro, reservas de 2024 aparecem associadas ao tier Gold atual.
-- **Melhoria Futura:** Implementação do mecanismo de snapshots do dbt (`dbt snapshot`) com SCD Tipo 2 (`dbt_valid_from`, `dbt_valid_to`), permitindo análises históricas de rentabilidade com a comissão exata vigente na data da reserva.
+- **Decisão Deliberada de Escopo:** O dataset fornecido (`raw_partners.csv`) é uma extração estática única (D0), sem histórico de mutação temporal. Criar um snapshot dbt neste momento adicionaria overhead sem variação temporal nos dados.
+- **Blueprint Técnico para Produção Corporativa:** Documentado formalmente em [`dbt/snapshots/README.md`](dbt/snapshots/README.md), especificando:
+  1. Criação do snapshot `snp_rentcars__partners.sql` com estratégia `check` nas colunas `tier`, `commission_rate`, `status` e `is_active`.
+  2. Dimensão `dim_partners_scd2` gerando surrogate key composta (`partner_sk`) via `dbt_utils.generate_surrogate_key(['partner_id', 'dbt_valid_from'])`.
+  3. Junção temporal As-Of-Date Join na `fct_bookings` (`b.booked_at >= p.valid_from AND (b.booked_at < p.valid_to OR p.valid_to IS NULL)`), garantindo faturamento de comissão auditável e sem distorção retrospectiva.
 
-### 4.4 Identificação de Usuários Baseada em Sessões Web
-- **Limitação Atual:** Como não há tabela mestre de cadastro de usuários (`raw_users`), a `dim_users` baseia-se em `user_id` capturados via cookies/sessões web. Usuários anônimos (12% das sessões) ou que limpam os cookies do navegador geram novos identificadores, podendo subestimar o LTV de longo prazo.
-- **Melhoria Futura:** Implementação de motor de Identity Resolution (User Stitching) unificando identificadores de dispositivos por hashing de e-mail de contato e dados de voucher.
+### 4.4 Identificação de Usuários e Tagging Semântico
+- **Implementação Realizada:** Para preservar 100% do tráfego sem perdas na staging, implementou-se a imputação `'ANONYMOUS_VISITOR'` para valores nulos e a coluna discriminadora `user_type` (`'visitor'` vs. `'registered'`) em todas as camadas (staging, marts e dimensão `dim_users`). O cálculo de LTV de usuários identificados (Q3) isola estritamente `WHERE user_type = 'registered'`.
+- **Melhoria Futura:** Implementação de motor de Identity Resolution (User Stitching) unificando identificadores de múltiplos dispositivos por hashing de e-mail de contato e dados de voucher em sessões anônimas pré-login.
 
 ---
 
@@ -385,7 +389,7 @@ Conforme orientado nas diretrizes de avaliação sênior da Rentcars, optou-se d
 
 | O que foi priorizado (Foco de Esforço) | O que foi preterido (Trade-off de Tempo) | Justificativa Técnica do Trade-off |
 |---|---|---|
-| **Auditoria exaustiva de qualidade e integridade (88 testes dbt, 15 testes pytest, catálogo completo e SLA)** | Orquestrador externo de produção (ex: DAG no Apache Airflow ou Dagster) | O case é focado em Analytics Engineering. A automação foi centralizada em Makefile e dbt CLI nativo, permitindo execução 100% autônoma e portátil por qualquer avaliador sem necessidade de subir containers adicionais. |
+| **Auditoria exaustiva de qualidade e integridade (102 testes dbt, 20 testes pytest, catálogo completo e SLA)** | Orquestrador externo de produção (ex: DAG no Apache Airflow ou Dagster) | O case é focado em Analytics Engineering. A automação foi centralizada em Makefile e dbt CLI nativo, permitindo execução 100% autônoma e portátil por qualquer avaliador sem necessidade de subir containers adicionais. |
 | **Contrato de Dados profundo e pacificação de conflitos de métricas entre Revenue, Finanças e Produto** | Implementação de Semantic Layer / dbt MetricFlow | A formalização contratual dos conflitos no `data_contract.yaml` e `governance.md` resolve a raiz do problema de alinhamento entre áreas de negócio antes de investir em ferramentas de BI semantic layer. |
 | **Deduplicação precoce na staging e proteção de fan-outs em cancelamentos (cardinalidade 1:0..1)** | Modelagem preditiva ou machine learning para churn de locadoras | Um dado limpo, deduplicado e matematicamente confiável no DW é pré-requisito mandatório antes de qualquer iniciativa de ciência de dados ou predição estatística. |
 | **Dashboard funcional completo em Streamlit com dual-axis, Z-score, cohorts e exportação em PDF** | Aplicação frontend customizada em React/TypeScript | Streamlit viabiliza um MVP executivo robusto e interativo em código puramente Python com total integração à base DuckDB em tempo hábil. |
@@ -397,7 +401,7 @@ Conforme orientado nas diretrizes de avaliação sênior da Rentcars, optou-se d
 Os dados avaliados cobrem o período de **01/10/2024 a 31/03/2025** (6 meses de operação):
 
 - **Volume de Tráfego Válido:** 116.403 sessões (após expurgo ativo de 3.597 sessões maliciosas de scrapers/bots).
-- **Volume Transacional:** 18.004 reservas concluídas, movimentando **R$ 26,5 milhões em GMV nominal consolidado**.
+- **Volume Transacional:** 18.004 reservas concluídas, movimentando **R$ 38,71 milhões em GMV consolidado em BRL** (R$ 26,50 milhões nominais brutos sem conversão cambial).
 - **Eficiência do Funil:** 48,60% dos visitantes realizam buscas de veículos; 8,31% dos visitantes concluem uma reserva (CvR global de tráfego = 13,95%).
 - **Comportamento por Dispositivo:** Mobile lidera a conversão da plataforma com **14,20%**, superando Desktop (13,80%) e Tablet (13,76%).
 - **Taxa Global de Cancelamento:** **24,05%** das reservas são canceladas antes ou durante a locação (4.330 cancelamentos únicos).
