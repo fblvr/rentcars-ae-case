@@ -1,12 +1,30 @@
 """Generate executive presentation slides in PDF format using fpdf2.
 
 Strictly adheres to Rentcars Brand Design System and visual styling from Streamlit dashboard.
+All embedded charts maintain their natural aspect ratios with zero distortion.
 """
 
 import os
 import sys
+from PIL import Image
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
+
+# Ensure project root is in python path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
+
+from dashboard.data_loader import (
+    get_connection,
+    load_temporal_data,
+    load_funnel_data,
+    load_cancellation_data,
+)
+from dashboard.charts.temporal_series import create_temporal_chart
+from dashboard.charts.funnel import create_funnel_chart
+from dashboard.charts.cancellations import (
+    create_cancellation_treemap,
+    create_cancellation_timing_histogram,
+)
 
 # ==============================================================================
 # RENTCARS BRAND DESIGN TOKENS
@@ -29,7 +47,7 @@ COLOR_WARNING_BORDER = (253, 230, 138) # #FDE68A - Amber Border
 
 
 class PresentationPDF(FPDF):
-    """Executive deck generator for Rentcars leadership."""
+    """Executive deck generator for Rentcars leadership with zero chart distortion."""
 
     def __init__(self):
         super().__init__(orientation="L", unit="mm", format="A4")
@@ -148,8 +166,31 @@ class PresentationPDF(FPDF):
             self.set_text_color(*COLOR_TEXT_MUTED)
             self.cell(w - 10, 4, subtitle, new_x=XPos.RIGHT, new_y=YPos.TOP)
 
+    def draw_fitted_image(self, img_path: str, box_x: float, box_y: float, box_w: float, box_h: float):
+        """Draw image centered within bounding box (box_w, box_h) strictly preserving aspect ratio.
+        
+        Guarantees ZERO distortion, squishing or stretching.
+        """
+        if not os.path.exists(img_path):
+            return
+
+        with Image.open(img_path) as im:
+            orig_w, orig_h = im.size
+        aspect = orig_w / orig_h
+
+        target_w = box_w
+        target_h = target_w / aspect
+        if target_h > box_h:
+            target_h = box_h
+            target_w = target_h * aspect
+
+        # Center horizontally and vertically within bounding box
+        pos_x = box_x + (box_w - target_w) / 2
+        pos_y = box_y + (box_h - target_h) / 2
+        self.image(img_path, x=pos_x, y=pos_y, w=target_w, h=target_h)
+
     def draw_chart_container(self, x: float, y: float, w: float, h: float, module_code: str, title: str, img_path: str):
-        """Draw container for chart screenshot with amber header accent."""
+        """Draw container for chart screenshot with amber header accent and undistorted image."""
         self.set_fill_color(*COLOR_SURFACE)
         self.set_draw_color(*COLOR_BORDER)
         self.set_line_width(0.3)
@@ -170,28 +211,52 @@ class PresentationPDF(FPDF):
 
         # Title
         self.set_xy(x + 27, y + 4.5)
-        self.set_font("Helvetica", "B", 9)
+        self.set_font("Helvetica", "B", 8.8)
         self.set_text_color(*COLOR_TEXT_DARK)
         self.cell(w - 32, 5, title, new_x=XPos.RIGHT, new_y=YPos.TOP)
 
-        # Embed Image
-        if os.path.exists(img_path):
-            img_x = x + 3
-            img_y = y + 12
-            img_w = w - 6
-            img_h = h - 15
-            self.image(img_path, x=img_x, y=img_y, w=img_w, h=img_h)
+        # Embed Image preserving native aspect ratio
+        img_box_x = x + 3
+        img_box_y = y + 11.5
+        img_box_w = w - 6
+        img_box_h = h - 14.5
+        self.draw_fitted_image(img_path, img_box_x, img_box_y, img_box_w, img_box_h)
+
+
+def generate_slide_chart_assets():
+    """Generate high-resolution chart images formatted specifically for slide aspect ratio."""
+    slides_dir = os.path.join("dashboard", "exports", "screenshots", "slides")
+    os.makedirs(slides_dir, exist_ok=True)
+
+    con = get_connection()
+    df_temp = load_temporal_data(con)
+    df_funnel = load_funnel_data(con)
+    df_canc = load_cancellation_data(con)
+
+    # Slide Right Column Container has aspect ratio ~ 0.96 : 1
+    fig_f = create_funnel_chart(df_funnel)
+    fig_f.write_image(os.path.join(slides_dir, "slide_funnel.png"), width=850, height=880, scale=2)
+
+    fig_t = create_temporal_chart(df_temp)
+    fig_t.write_image(os.path.join(slides_dir, "slide_temporal.png"), width=850, height=880, scale=2)
+
+    fig_tm = create_cancellation_treemap(df_canc)
+    fig_tm.write_image(os.path.join(slides_dir, "slide_treemap.png"), width=850, height=880, scale=2)
+
+    fig_h = create_cancellation_timing_histogram(df_canc)
+    fig_h.write_image(os.path.join(slides_dir, "slide_hist.png"), width=850, height=880, scale=2)
+
+    return slides_dir
 
 
 def build_slides():
-    screenshots_dir = os.path.join("dashboard", "exports", "screenshots")
+    slides_dir = generate_slide_chart_assets()
     pdf = PresentationPDF()
 
-    # Chart paths
-    temporal_png = os.path.join(screenshots_dir, "01_temporal_gmv.png")
-    funnel_png = os.path.join(screenshots_dir, "02_conversion_funnel.png")
-    treemap_png = os.path.join(screenshots_dir, "03_cancellation_treemap.png")
-    hist_png = os.path.join(screenshots_dir, "04_cancellation_histogram.png")
+    funnel_png = os.path.join(slides_dir, "slide_funnel.png")
+    temporal_png = os.path.join(slides_dir, "slide_temporal.png")
+    treemap_png = os.path.join(slides_dir, "slide_treemap.png")
+    hist_png = os.path.join(slides_dir, "slide_hist.png")
 
     # ==========================================================================
     # SLIDE 1: Contexto e Métricas Globais da Operação
@@ -199,8 +264,6 @@ def build_slides():
     pdf.add_page()
     pdf.draw_slide_header("Contexto Operacional e Metricas Globais", "Visao Consolidada do Marketplace Rentcars | Out/2024 a Mar/2025", 1)
 
-    # 4 Top KPI Metric Cards across printable width (267mm)
-    # Width = 64mm, Gap = 3.6mm
     cards = [
         ("Volume de Trafego", "116.403 Sessoes", "Apos expurgo ativo de 3.597 crawlers/bots"),
         ("Transacional Concluido", "18.004 Reservas", "Movimentando R$ 26,5M em GMV consolidado"),
@@ -215,7 +278,6 @@ def build_slides():
         pdf.draw_kpi_card(x, 28, card_w, 37, title, val, desc)
 
     # Bottom Content: 2 Cards Side by Side
-    # Left Card: Pilares Estruturais da Operação
     pdf.draw_content_card(15, 71, 131, 123, "Pilares Estruturais da Operacao Avaliada", "Dimensoes fundamentais de mercado e agregacao")
 
     pillars = [
@@ -227,7 +289,6 @@ def build_slides():
 
     for j, (label, text) in enumerate(pillars):
         y_pos = 87 + j * 26
-        # Amber square bullet
         pdf.set_fill_color(*COLOR_AMBER)
         pdf.rect(20, y_pos + 1.2, 2.5, 2.5, "F")
 
@@ -241,7 +302,6 @@ def build_slides():
         pdf.set_text_color(*COLOR_TEXT_MUTED)
         pdf.multi_cell(115, 4.0, text)
 
-    # Right Card: Governança de Dados & Engenharia Analítica
     pdf.draw_content_card(151, 71, 131, 123, "Governanca de Dados & Engenharia Analitica", "Arquitetura tecnica desenvolvida no case (Desafios 1, 2 e 3)")
 
     tech_pillars = [
@@ -253,7 +313,6 @@ def build_slides():
 
     for j, (label, text) in enumerate(tech_pillars):
         y_pos = 87 + j * 26
-        # Amber square bullet
         pdf.set_fill_color(*COLOR_AMBER)
         pdf.rect(156, y_pos + 1.2, 2.5, 2.5, "F")
 
@@ -275,8 +334,6 @@ def build_slides():
     pdf.add_page()
     pdf.draw_slide_header("Diagnostico do Funil de Conversao", "Analise de Atrito entre Sessao, Busca e Reserva Concluida", 2)
 
-    # Left Column: Funnel Stages & Takeaways (Width: 124mm)
-    # Stage Cards
     stages = [
         ("1. Sessoes (Trafego)", "116.403 (100%)", "Base total de usuarios humanos apos expurgo de bots"),
         ("2. Buscas Realizadas", "56.574 (48,6%)", "Drop-off de 51,4% na entrada da experiencia"),
@@ -290,7 +347,6 @@ def build_slides():
         pdf.set_line_width(0.3)
         pdf.rect(15, y_card, 122, 20.5, style="FD", round_corners=True, corner_radius=2.0)
 
-        # Left Amber Strip
         pdf.set_fill_color(*COLOR_AMBER)
         pdf.rect(15, y_card, 2.5, 20.5, "F", round_corners=True, corner_radius=1.0)
 
@@ -309,7 +365,6 @@ def build_slides():
         pdf.set_text_color(*COLOR_TEXT_MUTED)
         pdf.multi_cell(112, 3.8, desc)
 
-    # Insight Box: Mobile vs. Desktop
     pdf.draw_content_card(15, 102, 122, 92, "Comportamento Mobile vs. Desktop", "Dinamica de dispositivos no e-commerce de mobilidade")
 
     device_findings = [
@@ -334,7 +389,7 @@ def build_slides():
         pdf.set_text_color(*COLOR_TEXT_MUTED)
         pdf.multi_cell(106, 3.6, desc)
 
-    # Right Column: Embedded Chart (Funnel)
+    # Right Column: Undistorted Chart Container
     pdf.draw_chart_container(
         142, 28, 140, 166,
         "MOD 02",
@@ -350,8 +405,6 @@ def build_slides():
     pdf.add_page()
     pdf.draw_slide_header("Sazonalidade e Concentracao de Supply", "Tendencias de Faturamento e Lideranca de Parceiros Comerciais", 3)
 
-    # Left Column (122mm)
-    # Top 5 Partners Card
     pdf.draw_content_card(15, 28, 122, 80, "Top 5 Locadoras por Receita Bruta", "Ultimos 90 Dias de operacao (Data Corte: 31/03/2025)")
 
     top_partners = [
@@ -377,7 +430,6 @@ def build_slides():
         pdf.set_text_color(*COLOR_TEXT_MUTED)
         pdf.cell(106, 4, p_stats, new_x=XPos.RIGHT, new_y=YPos.TOP)
 
-    # Seasonality Dynamics Card
     pdf.draw_content_card(15, 112, 122, 82, "Dinamica de Sazonalidade e Riscos de Supply", "Padroes temporais e concentracao de parceiros")
 
     season_points = [
@@ -402,7 +454,7 @@ def build_slides():
         pdf.set_text_color(*COLOR_TEXT_MUTED)
         pdf.multi_cell(106, 3.6, sp_desc)
 
-    # Right Column: Embedded Chart (Temporal Series)
+    # Right Column: Undistorted Chart Container
     pdf.draw_chart_container(
         142, 28, 140, 166,
         "MOD 01",
@@ -418,14 +470,11 @@ def build_slides():
     pdf.add_page()
     pdf.draw_slide_header("Auditoria de Risco e Cancelamentos", "Deteccao Estatistica de Outliers e Anomalias de Timing", 4)
 
-    # Left Column (122mm)
-    # Alert Card Outlier
     pdf.set_fill_color(*COLOR_DANGER_BG)
     pdf.set_draw_color(*COLOR_DANGER_BORDER)
     pdf.set_line_width(0.4)
     pdf.rect(15, 28, 122, 60, style="FD", round_corners=True, corner_radius=2.5)
 
-    # Crimson left strip
     pdf.set_fill_color(*COLOR_DANGER)
     pdf.rect(15, 28, 3.0, 60, "F", round_corners=True, corner_radius=1.0)
 
@@ -445,7 +494,6 @@ def build_slides():
     pdf.set_text_color(51, 65, 85)
     pdf.multi_cell(110, 4.2, alert_desc)
 
-    # Cancellation Drivers Card
     pdf.draw_content_card(15, 92, 122, 102, "Vetores de Cancelamento e Riscos de Reembolso", "Decomposicao de causadores e passivos de timing")
 
     cancel_drivers = [
@@ -470,7 +518,7 @@ def build_slides():
         pdf.set_text_color(*COLOR_TEXT_MUTED)
         pdf.multi_cell(106, 3.8, cd_desc)
 
-    # Right Column: Embedded Chart (Cancellation Treemap)
+    # Right Column: Undistorted Chart Container
     pdf.draw_chart_container(
         142, 28, 140, 166,
         "MOD 03",
@@ -486,14 +534,11 @@ def build_slides():
     pdf.add_page()
     pdf.draw_slide_header("Insight Contraintuitivo e Recomendacoes", "Decisoes Estrategicas de Produto e Negocio Orientadas por Dados", 5)
 
-    # Left Column (122mm)
-    # Insight Callout Card (Amber Accent)
     pdf.set_fill_color(*COLOR_WARNING_BG)
     pdf.set_draw_color(*COLOR_WARNING_BORDER)
     pdf.set_line_width(0.4)
     pdf.rect(15, 28, 122, 60, style="FD", round_corners=True, corner_radius=2.5)
 
-    # Amber left strip
     pdf.set_fill_color(*COLOR_AMBER)
     pdf.rect(15, 28, 3.0, 60, "F", round_corners=True, corner_radius=1.0)
 
@@ -514,7 +559,6 @@ def build_slides():
     pdf.set_text_color(51, 65, 85)
     pdf.multi_cell(110, 4.0, insight_desc)
 
-    # Action Plan Card
     pdf.draw_content_card(15, 92, 122, 102, "Plano de Acao Estrategico (3 Prioridades)", "Medidas executivas recomendadas a Diretoria")
 
     actions = [
@@ -538,7 +582,7 @@ def build_slides():
         pdf.set_text_color(*COLOR_TEXT_MUTED)
         pdf.multi_cell(106, 3.8, act_desc)
 
-    # Right Column: Embedded Chart (Cancellation Histogram)
+    # Right Column: Undistorted Chart Container
     pdf.draw_chart_container(
         142, 28, 140, 166,
         "MOD 04",
@@ -548,7 +592,6 @@ def build_slides():
 
     pdf.draw_footer()
 
-    # Save
     os.makedirs("dashboard/presentation", exist_ok=True)
     out_pdf = "dashboard/presentation/slides.pdf"
     pdf.output(out_pdf)

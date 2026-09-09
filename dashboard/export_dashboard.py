@@ -2,6 +2,7 @@
 
 import os
 import sys
+from PIL import Image
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
 
@@ -117,7 +118,6 @@ class DashboardPDF(FPDF):
 
     def draw_kpi_card(self, x: float, y: float, w: float, h: float, title: str, val: str, sub: str):
         """Draw metric card matching Streamlit stMetric: white card, rounded corners, amber top strip."""
-        # White surface with rounded corners and border
         self.set_fill_color(*COLOR_SURFACE)
         self.set_draw_color(*COLOR_BORDER)
         self.set_line_width(0.3)
@@ -147,7 +147,6 @@ class DashboardPDF(FPDF):
 
     def draw_section_header(self, x: float, y: float, module_code: str, title: str, subtitle: str = ""):
         """Draw clean module section header with badge pill."""
-        # Module pill badge
         self.set_fill_color(*COLOR_NAVY)
         self.set_draw_color(*COLOR_NAVY)
         self.rect(x, y, 22, 5.2, style="FD", round_corners=True, corner_radius=1.5)
@@ -162,7 +161,6 @@ class DashboardPDF(FPDF):
         self.set_text_color(*COLOR_TEXT_DARK)
         self.cell(140, 6, title, new_x=XPos.RIGHT, new_y=YPos.TOP)
 
-        # Optional Subtitle
         if subtitle:
             self.set_xy(x + 25, y + 4.8)
             self.set_font("Helvetica", "", 7)
@@ -171,7 +169,6 @@ class DashboardPDF(FPDF):
 
     def draw_alert_callout(self, x: float, y: float, w: float, h: float, title: str, text: str):
         """Draw operational alert card with crimson left border and tinted background."""
-        # Soft red background with red border
         self.set_fill_color(*COLOR_DANGER_BG)
         self.set_draw_color(*COLOR_DANGER_BORDER)
         self.set_line_width(0.4)
@@ -193,6 +190,29 @@ class DashboardPDF(FPDF):
         self.set_text_color(51, 65, 85)
         self.multi_cell(w - 10, 4.2, text)
 
+    def draw_fitted_image(self, img_path: str, box_x: float, box_y: float, box_w: float, box_h: float):
+        """Draw image centered within bounding box (box_w, box_h) strictly preserving aspect ratio.
+        
+        Guarantees zero distortion, stretching or squishing.
+        """
+        if not os.path.exists(img_path):
+            return
+
+        with Image.open(img_path) as im:
+            orig_w, orig_h = im.size
+        aspect = orig_w / orig_h
+
+        target_w = box_w
+        target_h = target_w / aspect
+        if target_h > box_h:
+            target_h = box_h
+            target_w = target_h * aspect
+
+        # Center horizontally and vertically within bounding box
+        pos_x = box_x + (box_w - target_w) / 2
+        pos_y = box_y + (box_h - target_h) / 2
+        self.image(img_path, x=pos_x, y=pos_y, w=target_w, h=target_h)
+
 
 def export_charts_and_pdf():
     screenshots_dir = os.path.join("dashboard", "exports", "screenshots")
@@ -210,41 +230,37 @@ def export_charts_and_pdf():
     df_cohort = load_cohort_data(con)
     df_geo = load_geo_data(con)
 
-    print("Gerando e exportando figuras PNG de alta resolução...")
-    # 1. Temporal
+    print("Gerando e exportando figuras PNG com proporcoes nativas exatas...")
+    # Page 1: 2 charts (w=186mm, h=88mm -> ratio 2.114:1)
     fig_temporal = create_temporal_chart(df_temporal)
     temporal_png = os.path.join(screenshots_dir, "01_temporal_gmv.png")
-    fig_temporal.write_image(temporal_png, width=1000, height=480, scale=2)
+    fig_temporal.write_image(temporal_png, width=1000, height=473, scale=2)
 
-    # 2. Funnel
     fig_funnel = create_funnel_chart(df_funnel)
     funnel_png = os.path.join(screenshots_dir, "02_conversion_funnel.png")
-    fig_funnel.write_image(funnel_png, width=1000, height=480, scale=2)
+    fig_funnel.write_image(funnel_png, width=1000, height=473, scale=2)
 
-    # 3. Treemap
+    # Page 2: 2 charts (w=186mm, h=82mm -> ratio 2.268:1)
     fig_treemap = create_cancellation_treemap(df_cancellations)
     treemap_png = os.path.join(screenshots_dir, "03_cancellation_treemap.png")
-    fig_treemap.write_image(treemap_png, width=1000, height=480, scale=2)
+    fig_treemap.write_image(treemap_png, width=1000, height=441, scale=2)
 
-    # 4. Histogram
     fig_hist = create_cancellation_timing_histogram(df_cancellations)
     hist_png = os.path.join(screenshots_dir, "04_cancellation_histogram.png")
-    fig_hist.write_image(hist_png, width=1000, height=480, scale=2)
+    fig_hist.write_image(hist_png, width=1000, height=441, scale=2)
 
-    # 5. Partner
+    # Page 3: 3 charts (w=186mm, h=72mm -> ratio 2.583:1)
     fig_partner = create_partner_scatter(df_partners)
     partner_png = os.path.join(screenshots_dir, "05_partner_performance.png")
-    fig_partner.write_image(partner_png, width=1000, height=480, scale=2)
+    fig_partner.write_image(partner_png, width=1000, height=387, scale=2)
 
-    # 6. Cohort
     fig_cohort = create_cohort_chart(df_cohort)
     cohort_png = os.path.join(screenshots_dir, "06_cohort_retention.png")
-    fig_cohort.write_image(cohort_png, width=1000, height=480, scale=2)
+    fig_cohort.write_image(cohort_png, width=1000, height=387, scale=2)
 
-    # 7. Geo
     fig_geo = create_geo_chart(df_geo)
     geo_png = os.path.join(screenshots_dir, "07_geo_distribution.png")
-    fig_geo.write_image(geo_png, width=1000, height=480, scale=2)
+    fig_geo.write_image(geo_png, width=1000, height=387, scale=2)
 
     print("Figuras PNG exportadas com sucesso.")
 
@@ -261,7 +277,6 @@ def export_charts_and_pdf():
         "PERFORMANCE GLOBAL"
     )
 
-    # Sub-header text
     pdf.set_xy(12, 26)
     pdf.set_font("Helvetica", "B", 13)
     pdf.set_text_color(*COLOR_TEXT_DARK)
@@ -272,8 +287,7 @@ def export_charts_and_pdf():
     pdf.set_text_color(*COLOR_TEXT_MUTED)
     pdf.cell(186, 4.5, "Consolidação multimonetária em BRL com expurgo ativo de crawlers e integridade dimensional dbt.", new_x=XPos.RIGHT, new_y=YPos.TOP)
 
-    # 5 KPI Metric Cards across printable width (186mm)
-    # Width = 35.2mm, Gap = 2.5mm
+    # 5 KPI Metric Cards
     kpi_cards = [
         ("Total Reservas", f"{kpis['total_bookings']:,}".replace(",", "."), "Volume transacionado"),
         ("Receita Bruta (GMV)", f"R$ {kpis['total_gmv']:,.2f}".replace(",", "X").replace(".", ",").replace("X", "."), "Consolidado em BRL"),
@@ -289,21 +303,21 @@ def export_charts_and_pdf():
         x = 12 + i * (card_w + card_gap)
         pdf.draw_kpi_card(x, y_cards, card_w, 24.5, title, val, sub)
 
-    # Imagem 1: Evolução Temporal
+    # Imagem 1: Evolução Temporal (Preserving Exact Aspect Ratio)
     pdf.draw_section_header(
         12, 68, "MOD 01",
         "Sazonalidade e Faturamento Mensal (GMV)",
         "Evolução temporal de volume de reservas e faturamento consolidado por mês de competência"
     )
-    pdf.image(temporal_png, x=12, y=77, w=186, h=87)
+    pdf.draw_fitted_image(temporal_png, 12, 77, 186, 88)
 
-    # Imagem 2: Funil de Conversão
+    # Imagem 2: Funil de Conversão (Preserving Exact Aspect Ratio)
     pdf.draw_section_header(
         12, 172, "MOD 02",
         "Funil de Conversão de Usuários",
         "Diagnóstico de atrito e eficiência transacional entre Sessões, Buscas e Reservas Concluídas"
     )
-    pdf.image(funnel_png, x=12, y=181, w=186, h=87)
+    pdf.draw_fitted_image(funnel_png, 12, 181, 186, 88)
 
     pdf.draw_footer()
 
@@ -317,21 +331,21 @@ def export_charts_and_pdf():
         "AUDITORIA OPERACIONAL"
     )
 
-    # Imagem 3: Treemap de Cancelamentos
+    # Imagem 3: Treemap de Cancelamentos (Preserving Exact Aspect Ratio)
     pdf.draw_section_header(
         12, 28, "MOD 03",
         "Análise de Motivos e Iniciadores de Cancelamento",
         "Decomposição hierárquica por ator iniciante e frequência de causas declaradas"
     )
-    pdf.image(treemap_png, x=12, y=37, w=186, h=80)
+    pdf.draw_fitted_image(treemap_png, 12, 37, 186, 82)
 
-    # Imagem 4: Histograma de Antecedência
+    # Imagem 4: Histograma de Antecedência (Preserving Exact Aspect Ratio)
     pdf.draw_section_header(
         12, 125, "MOD 04",
         "Distribuição de Antecedência e Lead Time de Cancelamento",
         "Concentração de churn em janelas temporais críticas e identificação de cancelamentos tardios"
     )
-    pdf.image(hist_png, x=12, y=134, w=186, h=80)
+    pdf.draw_fitted_image(hist_png, 12, 134, 186, 82)
 
     # Operational Alert Box
     alert_text = (
@@ -349,7 +363,7 @@ def export_charts_and_pdf():
     pdf.draw_footer()
 
     # ==========================================================================
-    # PÁGINA 3: Performance de Parceiros, Cohort LTV e Geografia
+    # PÁGINA 3: Performance de Parceiros, Cohort LTV e Geografia (CORRIGIDA)
     # ==========================================================================
     pdf.add_page()
     pdf.draw_page_header(
@@ -358,29 +372,29 @@ def export_charts_and_pdf():
         "SUPPLY & GEOGRAFIA"
     )
 
-    # Imagem 5: Scatter Parceiros
+    # Imagem 5: Scatter Parceiros (w=186, h=72, aspect ratio 2.583:1)
     pdf.draw_section_header(
-        12, 28, "MOD 05",
+        12, 27, "MOD 05",
         "Quadrante de Risco: Volume vs. Taxa de Cancelamento de Parceiros",
         "Identificação de locadoras com desvio estatístico (> 2 Sigma) e avaliação de tiers comerciais"
     )
-    pdf.image(partner_png, x=12, y=37, w=186, h=72)
+    pdf.draw_fitted_image(partner_png, 12, 35, 186, 72)
 
-    # Imagem 6: Cohort LTV
+    # Imagem 6: Cohort LTV (w=186, h=72, aspect ratio 2.583:1)
     pdf.draw_section_header(
-        12, 116, "MOD 06",
+        12, 110, "MOD 06",
         "Maturação e LTV Acumulado por Coorte Mensal",
         "Acompanhamento do valor monetário cumulativo gerado por novos clientes cadastrados"
     )
-    pdf.image(cohort_png, x=12, y=125, w=186, h=68)
+    pdf.draw_fitted_image(cohort_png, 12, 118, 186, 72)
 
-    # Imagem 7: Distribuição Geográfica
+    # Imagem 7: Distribuição Geográfica (w=186, h=72, aspect ratio 2.583:1)
     pdf.draw_section_header(
-        12, 199, "MOD 07",
+        12, 193, "MOD 07",
         "Volume de Acessos e Eficiência de Conversão por País",
         "Comparativo de tráfego absoluto e percentual de conversão nos mercados atendidos"
     )
-    pdf.image(geo_png, x=12, y=207, w=186, h=65)
+    pdf.draw_fitted_image(geo_png, 12, 201, 186, 72)
 
     pdf.draw_footer()
 
