@@ -1,7 +1,11 @@
 WITH source_sessions AS (
     SELECT
         CAST(session_id AS VARCHAR) AS session_id,
-        CAST(user_id AS VARCHAR) AS user_id,
+        COALESCE(CAST(user_id AS VARCHAR), 'ANONYMOUS_VISITOR') AS user_id,
+        CASE 
+            WHEN user_id IS NULL OR TRIM(CAST(user_id AS VARCHAR)) = '' THEN 'visitor'
+            ELSE 'registered'
+        END AS user_type,
         CAST(started_at AS TIMESTAMP) AS started_at,
         CAST(ended_at AS TIMESTAMP) AS ended_at,
         LOWER(TRIM(CAST(channel AS VARCHAR))) AS channel,
@@ -26,6 +30,7 @@ deduplicated_sessions AS (
     SELECT
         session_id,
         user_id,
+        user_type,
         started_at,
         ended_at,
         channel,

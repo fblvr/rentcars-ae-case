@@ -1,2 +1,2 @@
 session_id,user_id,started_at,device,country,already_flagged_bot,max_searches_in_5min,total_searches_in_session
-28b5b573-835b-44a5-8b46-acd4e99b6d26,,2024-11-14 10:56:45,mobile,BR,False,65,66
+28b5b573-835b-44a5-8b46-acd4e99b6d26,ANONYMOUS_VISITOR,2024-11-14 10:56:45,mobile,BR,False,65,66

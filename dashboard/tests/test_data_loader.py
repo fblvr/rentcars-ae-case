@@ -154,3 +154,38 @@ def test_empty_list_filters_treated_as_all(con):
 
     assert kpi_default["total_bookings"] == kpi_empty_list["total_bookings"]
     assert kpi_default["total_sessions"] == kpi_empty_list["total_sessions"]
+
+
+def test_anonymous_visitor_tagging(con):
+    """Validate user tagging and ANONYMOUS_VISITOR semantic entity."""
+    # Check dim_users
+    anon = con.execute("SELECT user_id, user_type, total_sessions, total_bookings FROM dim_users WHERE user_id = 'ANONYMOUS_VISITOR'").fetchone()
+    assert anon is not None
+    assert anon[1] == 'visitor'
+    assert anon[2] > 0
+    assert anon[3] > 0
+
+    # Check that fct_sessions has no null user_id and contains both user_types
+    sess_types = set(con.execute("SELECT DISTINCT user_type FROM fct_sessions").fetchall())
+    assert {('visitor',), ('registered',)}.issubset(sess_types)
+    null_sess_users = con.execute("SELECT COUNT(*) FROM fct_sessions WHERE user_id IS NULL").fetchone()[0]
+    assert null_sess_users == 0
+
+    # Check that fct_bookings has no null user_id and contains both user_types
+    bkg_types = set(con.execute("SELECT DISTINCT user_type FROM fct_bookings").fetchall())
+    assert {('visitor',), ('registered',)}.issubset(bkg_types)
+    null_bkg_users = con.execute("SELECT COUNT(*) FROM fct_bookings WHERE user_id IS NULL").fetchone()[0]
+    assert null_bkg_users == 0
+
+
+def test_cohort_registered_users_only(con):
+    """Validate that cohort analysis isolates registered users and does not aggregate ANONYMOUS_VISITOR."""
+    df_cohort = load_cohort_data(con)
+    assert not df_cohort.empty
+    # Cohort users across all months must match total registered users with sessions
+    total_cohort_users = df_cohort["cohort_users"].sum()
+    reg_session_users = con.execute(
+        "SELECT COUNT(DISTINCT user_id) FROM fct_sessions WHERE user_type = 'registered' AND is_bot = FALSE"
+    ).fetchone()[0]
+    assert total_cohort_users == reg_session_users
+
