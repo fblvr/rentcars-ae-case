@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: stg_rentcars__searches
+    description: "Espelho limpo e deduplicado da tabela raw_searches. Localidades padronizadas em Proper Case e flags analíticas de locação unidirecional."
+    meta:
+      owner: "@analytics_engineering"
+      source_system: "Rentcars Search Engine"
+      domain: "Aquisição"
+      grain: "1 linha = 1 consulta de disponibilidade única"
+      changelog:
+        - date: "2026-09-08"
+          author: "Analytics Engineer"
+          changes: "Modelo inicial de staging com normalização INITCAP e detecção de anomalia de datas"
+    columns:
+      - name: search_id
+        description: "Identificador único da busca realizada (UUID)."
+        tests:
+          - unique
+          - not_null
+      - name: session_id
+        description: "Identificador da sessão onde a busca foi gerada."
+        tests:
+          - not_null
+      - name: searched_at
+        description: "Timestamp em que a consulta foi submetida."
+        tests:
+          - not_null
+      - name: pickup_location
+        description: "Localidade de retirada do veículo normalizada com INITCAP."
+        tests:
+          - not_null
+      - name: dropoff_location
+        description: "Localidade de devolução pretendida. Nulo indica devolução no mesmo local de retirada."
+      - name: pickup_date
+        description: "Data planejada para retirada do veículo."
+        tests:
+          - not_null
+      - name: dropoff_date
+        description: "Data planejada para devolução do veículo."
+      - name: car_category
+        description: "Filtro de categoria de veículo pesquisado em minúsculas."
+      - name: num_results
+        description: "Volume de opções de veículos e locadoras retornadas para o usuário."
+      - name: partner_id_clicked
+        description: "Código do parceiro selecionado/clicado pelo usuário a partir dos resultados."
+      - name: price_shown
+        description: "Menor tarifa diária apresentada no card de resultado."
+      - name: is_one_way
+        description: "Flag booleana indicando se a devolução ocorre em localidade distinta da retirada."
+      - name: rental_days
+        description: "Intervalo em dias entre retirada e devolução pretendidas."
+      - name: is_invalid_date_range
+        description: "Flag defensiva identificando buscas com data de devolução anterior à retirada."

@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: fct_sessions
+    description: "Tabela fato incremental de sessões de navegação no site da Rentcars. Enriquecida com métricas de engajamento e intenção de compra."
+    meta:
+      owner: "@analytics_engineering"
+      domain: "Aquisição"
+      grain: "1 linha = 1 sessão de usuário única"
+      update_frequency: "Diário"
+      governance: "Silver Certified"
+      business_rules: "Preserva sessões de bots para auditoria. Agrega buscas e reservas via CTE isolada para garantir unicidade da granularidade."
+      join_logic: "Fato conectada a dim_users via user_id."
+      changelog:
+        - date: "2026-09-08"
+          author: "Analytics Engineer"
+          changes: "Modelo fato incremental de sessões com métricas de funil agregadas"
+    config:
+      tags: ["core", "aquisicao"]
+    columns:
+      - name: session_id
+        description: "Chave primária da sessão (UUID)."
+        tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: "Chave estrangeira apontando para o usuário em dim_users."
+      - name: started_at
+        description: "Timestamp de início da navegação."
+        tests:
+          - not_null
+      - name: ended_at
+        description: "Timestamp de encerramento da navegação."
+      - name: session_duration_minutes
+        description: "Duração total calculada da sessão em minutos."
+      - name: channel
+        description: "Canal de aquisição de tráfego."
+      - name: device
+        description: "Dispositivo utilizado pelo usuário (desktop, mobile, tablet)."
+        tests:
+          - not_null
+      - name: country
+        description: "País de origem do acesso."
+        tests:
+          - not_null
+      - name: page_views
+        description: "Páginas visualizadas na visita."
+      - name: utm_source
+        description: "Parâmetro UTM source da campanha."
+      - name: utm_campaign
+        description: "Parâmetro UTM campaign da campanha."
+      - name: is_bot
+        description: "Flag indicando se a sessão foi classificada como robô/crawler."
+        tests:
+          - not_null
+      - name: search_count
+        description: "Contagem consolidada de buscas efetuadas nesta sessão."
+        tests:
+          - not_null
+      - name: booking_count
+        description: "Contagem consolidada de reservas geradas nesta sessão."
+        tests:
+          - not_null
+      - name: has_search
+        description: "Flag booleana indicando intenção de busca na visita."
+        tests:
+          - not_null
+      - name: has_booking
+        description: "Flag booleana indicando conversão em reserva."
+        tests:
+          - not_null

@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: dim_partners
+    description: "Dimensão de locadoras parceiras da plataforma Rentcars no modelo Star Schema."
+    meta:
+      owner: "@analytics_engineering"
+      domain: "Parcerias"
+      grain: "1 linha = 1 locadora parceira cadastrada"
+      update_frequency: "Diário"
+      governance: "Silver Certified"
+      business_rules: "Contém todas as locadoras parceiras ativas e inativas com tier comercial padronizado e comissão contratual."
+      join_logic: "Dimensão primária conectada a fct_bookings via partner_id."
+      changelog:
+        - date: "2026-09-08"
+          author: "Analytics Engineer"
+          changes: "Criação da dimensão conforme especificação marts_spec.md"
+    config:
+      tags: ["core", "parcerias"]
+    columns:
+      - name: partner_id
+        description: "Chave primária da locadora parceira."
+        tests:
+          - unique
+          - not_null
+      - name: partner_name
+        description: "Nome fantasia/comercial da locadora."
+        tests:
+          - not_null
+      - name: country
+        description: "País sede de operação da locadora."
+      - name: tier
+        description: "Classificação comercial (gold, silver, bronze)."
+        tests:
+          - accepted_values:
+              values: ['gold', 'silver', 'bronze']
+              config:
+                where: "tier IS NOT NULL"
+      - name: status
+        description: "Status cadastral da locadora parceira."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['active', 'inactive', 'suspended']
+      - name: commission_rate
+        description: "Percentual decimal de comissão acordado em contrato comercial."
+        tests:
+          - not_null
+          - commission_range:
+              min_value: 0.05
+              max_value: 0.30
+      - name: is_active
+        description: "Flag booleana indicando se a locadora está apta a receber reservas na plataforma."
+        tests:
+          - not_null
+      - name: created_at
+        description: "Timestamp de onboarding do parceiro na plataforma."
+        tests:
+          - not_null
+      - name: updated_at
+        description: "Timestamp da modificação contratual/cadastral mais recente."

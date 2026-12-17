@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_rentcars__cancellations
+    description: "Espelho limpo e deduplicado da tabela raw_cancellations. Registra eventos de cancelamento, motivos e valores reembolsados."
+    meta:
+      owner: "@analytics_engineering"
+      source_system: "Rentcars Post-Booking Engine"
+      domain: "Transacional"
+      grain: "1 linha = 1 cancelamento de reserva único"
+      changelog:
+        - date: "2026-09-08"
+          author: "Analytics Engineer"
+          changes: "Modelo inicial de staging com normalização de motivos e flag de cancelamento tardio"
+    columns:
+      - name: cancellation_id
+        description: "Identificador único do cancelamento (UUID)."
+        tests:
+          - unique
+          - not_null
+      - name: booking_id
+        description: "Identificador da reserva cancelada."
+        tests:
+          - not_null
+      - name: cancelled_at
+        description: "Timestamp em que o cancelamento foi registrado no sistema."
+        tests:
+          - not_null
+      - name: cancellation_reason
+        description: "Motivo informado para o cancelamento."
+      - name: cancelled_by
+        description: "Iniciador do cancelamento (customer, partner, system, admin)."
+      - name: refund_amount
+        description: "Valor financeiro a ser devolvido ao consumidor."
+      - name: refund_status
+        description: "Situação operacional do reembolso (processed, pending, denied)."
+      - name: days_before_pickup
+        description: "Antecedência em dias entre a data do cancelamento e a data de retirada."
+      - name: is_late_cancellation
+        description: "Flag defensiva identificando cancelamentos efetuados após o início da locação."

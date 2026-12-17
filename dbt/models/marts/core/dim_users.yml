@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: dim_users
+    description: "Dimensão de usuários autenticados da Rentcars consolidando histórico de navegação e reservas."
+    meta:
+      owner: "@analytics_engineering"
+      domain: "Aquisição / Retenção"
+      grain: "1 linha = 1 usuário identificado único"
+      update_frequency: "Diário"
+      governance: "Silver Certified"
+      business_rules: "Construída via consolidação de user_ids distintos presentes em sessões e reservas."
+      join_logic: "Dimensão de usuário conectada a fct_sessions e fct_bookings via user_id."
+      changelog:
+        - date: "2026-09-08"
+          author: "Analytics Engineer"
+          changes: "Criação da dimensão de usuários com atributos de primeira visita e cohort"
+    config:
+      tags: ["core", "usuarios"]
+    columns:
+      - name: user_id
+        description: "Chave primária do usuário autenticado (UUID)."
+        tests:
+          - unique
+          - not_null
+        meta:
+          contains_pii: true
+          classification: Restricted
+      - name: first_session_at
+        description: "Timestamp da primeira sessão de navegação conhecida do usuário."
+      - name: first_booking_at
+        description: "Timestamp da primeira reserva concluída pelo usuário."
+      - name: first_seen_at
+        description: "Timestamp do primeiro contato do usuário com a plataforma."
+        tests:
+          - not_null
+      - name: cohort_month
+        description: "Mês/Ano de entrada do usuário (cohort de aquisição)."
+        tests:
+          - not_null
+      - name: total_sessions
+        description: "Contagem histórica acumulada de sessões do usuário."
+        tests:
+          - not_null
+      - name: total_bookings
+        description: "Contagem histórica acumulada de reservas do usuário."
+        tests:
+          - not_null
