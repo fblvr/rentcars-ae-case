@@ -24,7 +24,15 @@ models:
           - unique
           - not_null
       - name: user_id
-        description: "Chave estrangeira apontando para o usuário em dim_users."
+        description: "Chave estrangeira apontando para o usuário em dim_users (ou ANONYMOUS_VISITOR para sessões não logadas)."
+        tests:
+          - not_null
+      - name: user_type
+        description: "Classificação semântica do usuário na sessão: 'visitor' ou 'registered'."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['visitor', 'registered']
       - name: started_at
         description: "Timestamp de início da navegação."
         tests:

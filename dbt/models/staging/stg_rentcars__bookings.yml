@@ -23,10 +23,18 @@ models:
         tests:
           - not_null
       - name: user_id
-        description: "Identificador do usuário que concluiu a reserva."
+        description: "Identificador do usuário que concluiu a reserva (ou ANONYMOUS_VISITOR para checkout de visitante)."
+        tests:
+          - not_null
         meta:
           contains_pii: true
           classification: Restricted
+      - name: user_type
+        description: "Classificação semântica do usuário na reserva: 'visitor' para guest checkout, 'registered' para usuário cadastrado."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['visitor', 'registered']
       - name: partner_id
         description: "Código da locadora parceira contratada."
         tests:

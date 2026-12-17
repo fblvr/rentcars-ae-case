@@ -1,29 +1,30 @@
 WITH session_users AS (
     SELECT
         user_id,
+        user_type,
         MIN(started_at) AS first_session_at,
         COUNT(DISTINCT session_id) AS total_sessions
     FROM {{ ref('stg_rentcars__sessions') }}
-    WHERE user_id IS NOT NULL
-    GROUP BY user_id
+    GROUP BY user_id, user_type
 ),
 booking_users AS (
     SELECT
         user_id,
+        user_type,
         MIN(booked_at) AS first_booking_at,
         COUNT(DISTINCT booking_id) AS total_bookings
     FROM {{ ref('stg_rentcars__bookings') }}
-    WHERE user_id IS NOT NULL
-    GROUP BY user_id
+    GROUP BY user_id, user_type
 ),
 all_users AS (
-    SELECT user_id FROM session_users
+    SELECT user_id, user_type FROM session_users
     UNION
-    SELECT user_id FROM booking_users
+    SELECT user_id, user_type FROM booking_users
 ),
 final AS (
     SELECT
         u.user_id,
+        u.user_type,
         s.first_session_at,
         b.first_booking_at,
         LEAST(

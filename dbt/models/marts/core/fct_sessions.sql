@@ -31,6 +31,7 @@ final AS (
     SELECT
         s.session_id,
         s.user_id,
+        s.user_type,
         s.started_at,
         s.ended_at,
         s.session_duration_minutes,
